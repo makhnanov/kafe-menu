@@ -696,7 +696,9 @@ function getTable(){
   if (/^\d+$/.test(seg)) return seg;
   return "";
 }
-var TABLE = getTable();
+/* страница для Яндекс Еды: вместо столика — «Яндекс Доставка», номер из URL не берём */
+var TABLE = "yandex";
+var YANDEX_LABEL = "Яндекс Доставка";
 /* столик №7 — это не столик, а доставка: без обслуживания, с опцией «на шампурах» */
 var DELIVERY_TABLE = 7;
 var DELIVERY = /^\d+$/.test(TABLE) && parseInt(TABLE, 10) === DELIVERY_TABLE;
@@ -877,7 +879,7 @@ function renderSheet(){
   document.getElementById("sheetMeta").textContent =
     DELIVERY ? T.deliveryOrder :
     takeaway ? T.awayOrder
-             : (TABLE ? (T.table+" "+T.numSign+TABLE) : T.noTable);
+             : YANDEX_LABEL;
 }
 
 function change(key, delta){
@@ -969,7 +971,7 @@ function sendOrder(){
   lines.push("");
   lines.push(DELIVERY ? M.msgDelivery : takeaway
     ? M.msgAway
-    : (TABLE ? (M.msgTable + TABLE + "*") : M.msgNoTable));
+    : ("🛵 *" + YANDEX_LABEL + "*"));
   /* всегда по-русски и заглавными: это читает кухня */
   if (t.skSum > 0) lines.push("🍢 *НА ШАМПУРАХ*");
   lines.push("");

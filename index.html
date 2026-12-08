@@ -678,6 +678,11 @@ function getTable(){
   return "";
 }
 var TABLE = getTable();
+/* столик «yandex» (?table=yandex или #yandex) — меню Яндекс Доставки с её ценами */
+if (TABLE.toLowerCase() === "yandex" || location.hash.replace("#","").trim().toLowerCase() === "yandex"){
+  var yLang = new URLSearchParams(location.search).get("lang");
+  location.replace("yandex.html" + (yLang ? "?lang=" + encodeURIComponent(yLang) : ""));
+}
 /* столик №7 — это не столик, а доставка: без обслуживания, с опцией «на шампурах» */
 var DELIVERY_TABLE = 7;
 var DELIVERY = /^\d+$/.test(TABLE) && parseInt(TABLE, 10) === DELIVERY_TABLE;

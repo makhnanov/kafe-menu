@@ -163,6 +163,31 @@
     display:block;width:84px;height:64px;object-fit:cover;
     border-radius:7px;border:1px solid rgba(245,185,66,.28);
   }
+  .pic img{cursor:zoom-in}
+
+  /* ---------- Фото на весь экран ----------
+     открывается из миниатюры (FLIP-анимация), закрывается кликом мимо фото, ✕ или Esc */
+  .lb{
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(5,4,2,0);visibility:hidden;
+    transition:background .3s ease, visibility 0s linear .3s;
+    cursor:zoom-out;
+  }
+  .lb.show{background:rgba(5,4,2,.9);visibility:visible;transition:background .3s ease}
+  .lb img{
+    display:block;max-width:min(94vw,94vh);max-height:94vh;
+    border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    transform-origin:center center;cursor:default;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
+  }
+  .lb-close{
+    position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-deep);
+    background:rgba(20,16,9,.8);color:var(--gold2);font-size:22px;line-height:1;
+    cursor:pointer;opacity:0;transition:opacity .3s ease;
+  }
+  .lb.show .lb-close{opacity:1}
   /* у сетов цена уходит под описание — узкой колонке так просторнее */
   .set .info .price{margin-left:0;padding-left:0;margin-top:6px;font-size:16px}
   .set .price{font-size:17px}
@@ -375,6 +400,10 @@
 </div>
 
 <!-- Предложение «на шампурах» -->
+<div class="lb" id="lb" aria-hidden="true">
+  <img id="lbImg" alt="">
+  <button type="button" class="lb-close" id="lbClose" aria-label="Закрыть">✕</button>
+</div>
 <div class="ask" id="ask">
   <div class="askbox" role="dialog" aria-modal="true" aria-labelledby="askTitle">
     <div class="ico">🍢</div>
@@ -396,7 +425,7 @@ var MENU = [
   /* sk — сколько шампуров в сете (для опции «на шампурах» при доставке);
      parts — состав сета, по нему считается вес (w) */
   { id:"sets", title:"Сеты", sets:true, items:[
-    { n:"Сет 1 «Дастархан»",  d:"10 Баранина + 5 Окорочка <span class='gift'>в подарок</span>",                    p:10000, img:"img/set1.jpg", sk:15, parts:{"Баранина":10,"Окорочка":5} },
+    { n:"Сет 1 «Дастархан»",  d:"10 Баранина + 5 Окорочка <span class='gift'>в подарок</span>",                    p:10000, img:"img/set1.jpg", big:"img/set1-big.jpg", sk:15, parts:{"Баранина":10,"Окорочка":5} },
     { n:"Сет 2 «На двоих»",  d:"5 Баранина + 2 Окорочка <span class='gift'>в подарок</span>",                     p:5000,  img:"img/set2.jpg", sk:7, parts:{"Баранина":5,"Окорочка":2} },
     { n:"Сет 3 «Той»",  d:"20 Баранина + 5 Окорочка + 5 Крылышки + 5 Филе <span class='gift'>в подарок</span>", p:20000, img:"img/set3.jpg", sk:35, parts:{"Баранина":20,"Окорочка":5,"Крылышки":5,"Филе":5} },
     { n:"Сет 4 «Утиная охота»",  d:"10 Утка + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  img:"img/set4.jpg", sk:13, parts:{"Утка":10,"Окорочка":3} },
@@ -406,9 +435,9 @@ var MENU = [
   ]},
   { id:"shashlyk", title:"Шашлыки", skewer:true, note:"🔥 Акция: баранина — 1000 ₸", items:[
     { n:"Баранина", w:90, p:1000 }, { n:"Шампиньоны", w:190, p:800 }, { n:"Крылышки", w:140, p:600 },
-    { n:"Филе", w:120, p:600 }, { n:"Наполеон", w:100, p:1000 }, { n:"Утка", w:130, p:600 },
+    { n:"Филе", w:120, p:600 }, { n:"Шашлык «Наполеон» из баранины", w:100, p:1000 }, { n:"Утка", w:130, p:600 },
     { n:"Люля", w:90, p:600 }, { n:"Люля в оболочке", w:90, p:600 }, { n:"Окорочка", w:110, p:350 },
-    { n:"Рулет", w:90, p:700 }, { n:"Ребрышки", w:110, p:700 }, { n:"Стейк", w:350, p:4000 }
+    { n:"Шашлык «Рулет» из говядины", w:90, p:700 }, { n:"Ребрышки", w:110, p:700 }, { n:"Стейк", w:350, p:4000 }
   ]},
   { id:"pervoe", title:"Первое", items:[
     { n:"Шорпа из сайгака", p:1500 }, { n:"Шорпа из баранины", p:1500 },
@@ -445,9 +474,7 @@ var MENU = [
     { n:"Fusetea Манго и ромашка", p:800 },
     { n:"Fusetea Манго и ананас", p:800 },
     { n:"Fusetea Арбуз", p:800 },
-    { n:"Fusetea Клубника и дыня", p:800 },
     { n:"Maxi Чай Зелёный с лимоном", p:800 },
-    { n:"Maxi Чай Чёрный с лимоном", p:800 },
     { n:"Maxi Чай Чёрный с персиком", p:800 },
     { n:"Maxi Чай Чёрный с клубникой", p:800 },
     { n:"Maxi Чай Чёрный с лесными ягодами", p:800 },
@@ -543,6 +570,8 @@ var KK = {
     "10 Филе + 3 Тауық саны <span class='gift'>сыйлыққа</span>",
 
   /* шашлыки */
+  "Шашлык «Наполеон» из баранины":"Қой етінен «Наполеон» шашлығы",
+  "Шашлык «Рулет» из говядины":"Сиыр етінен «Рулет» шашлығы",
   "Баранина":"Қой еті", "Шампиньоны":"Шампиньон", "Крылышки":"Тауық қанаты",
   "Утка":"Үйрек", "Люля в оболочке":"Қабықтағы люля", "Окорочка":"Тауық саны",
   "Ребрышки":"Қабырға",
@@ -577,9 +606,7 @@ var KK = {
   "Fusetea Манго и ромашка":"Fusetea Манго мен түймедақ",
   "Fusetea Манго и ананас":"Fusetea Манго мен ананас",
   "Fusetea Арбуз":"Fusetea Қарбыз",
-  "Fusetea Клубника и дыня":"Fusetea Құлпынай мен қауын",
   "Maxi Чай Зелёный с лимоном":"Maxi Чай Лимонды жасыл",
-  "Maxi Чай Чёрный с лимоном":"Maxi Чай Лимонды қара",
   "Maxi Чай Чёрный с персиком":"Maxi Чай Шабдалылы қара",
   "Maxi Чай Чёрный с клубникой":"Maxi Чай Құлпынайлы қара",
   "Maxi Чай Чёрный с лесными ягодами":"Maxi Чай Орман жидекті қара",
@@ -624,9 +651,9 @@ var EN = {
 
   /* шашлыки */
   "Баранина":"Lamb", "Шампиньоны":"Mushrooms", "Крылышки":"Chicken wings",
-  "Филе":"Chicken fillet", "Наполеон":"Napoleon skewer", "Утка":"Duck",
+  "Филе":"Chicken fillet", "Шашлык «Наполеон» из баранины":"“Napoleon” lamb skewer", "Утка":"Duck",
   "Люля":"Lyulya kebab", "Люля в оболочке":"Lyulya in casing", "Окорочка":"Chicken legs",
-  "Рулет":"Meat roll", "Ребрышки":"Ribs", "Стейк":"Steak",
+  "Шашлык «Рулет» из говядины":"“Roll” beef skewer", "Ребрышки":"Ribs", "Стейк":"Steak",
 
   /* первое */
   "Шорпа из сайгака":"Saiga shorpa soup", "Шорпа из баранины":"Lamb shorpa soup",
@@ -664,9 +691,7 @@ var EN = {
   "Fusetea Манго и ромашка":"Fusetea Mango & chamomile",
   "Fusetea Манго и ананас":"Fusetea Mango & pineapple",
   "Fusetea Арбуз":"Fusetea Watermelon",
-  "Fusetea Клубника и дыня":"Fusetea Strawberry & melon",
   "Maxi Чай Зелёный с лимоном":"Maxi Чай Green, lemon",
-  "Maxi Чай Чёрный с лимоном":"Maxi Чай Black, lemon",
   "Maxi Чай Чёрный с персиком":"Maxi Чай Black, peach",
   "Maxi Чай Чёрный с клубникой":"Maxi Чай Black, strawberry",
   "Maxi Чай Чёрный с лесными ягодами":"Maxi Чай Black, forest berries",
@@ -814,7 +839,7 @@ function renderMenu(){
       var priceHtml = '<div class="price">'+money(it.p)+'</div>';
       html +=
         '<div class="item'+(cat.sets?" set":"")+'" id="it-'+key+'">'+
-          (it.img ? '<div class="pic"><img src="'+it.img+'" width="84" height="64" alt="'+name+'" loading="lazy"></div>' : '')+
+          (it.img ? '<div class="pic"><img src="'+it.img+'"'+(it.big ? ' data-full="'+it.big+'"' : '')+' width="84" height="64" alt="'+name+'" loading="lazy"></div>' : '')+
           '<div class="info">'+
             '<div class="name">'+name+(it.w ? ' <span class="wt">'+weight(it.w)+'</span>' : '')+'</div>'+
             (it.d ? '<div class="desc">'+tr(it.d)+'</div>' : '')+
@@ -1119,6 +1144,53 @@ document.getElementById("lang").addEventListener("click", function(e){
 });
 
 applyLang(LANG);
+})();
+
+/* ---------- Фото на весь экран ---------- */
+(function(){
+  var lb = document.getElementById("lb"), img = document.getElementById("lbImg");
+  var thumb = null, timer = null;
+  // трансформация, которая ставит большое фото поверх миниатюры
+  function fromThumb(){
+    var t = thumb.getBoundingClientRect(), r = img.getBoundingClientRect();
+    if (!r.width) return "";
+    var s = Math.max(t.width / r.width, t.height / r.height);
+    var dx = (t.left + t.width/2) - (r.left + r.width/2);
+    var dy = (t.top + t.height/2) - (r.top + r.height/2);
+    return "translate("+dx+"px,"+dy+"px) scale("+s+")";
+  }
+  function open(th){
+    clearTimeout(timer);
+    thumb = th;
+    img.alt = th.alt;
+    img.style.transition = "none";
+    img.style.opacity = "0";
+    img.onload = function(){
+      img.style.transform = fromThumb();
+      img.getBoundingClientRect();                 // зафиксировать начальное положение
+      img.style.transition = "";
+      img.style.transform = "";
+      img.style.opacity = "1";
+    };
+    img.src = th.dataset.full || th.src;
+    lb.classList.add("show");
+    lb.setAttribute("aria-hidden", "false");
+    if (img.complete && img.naturalWidth) img.onload();
+  }
+  function close(){
+    if (!lb.classList.contains("show")) return;
+    if (thumb) img.style.transform = fromThumb();
+    img.style.opacity = "0";
+    lb.classList.remove("show");
+    lb.setAttribute("aria-hidden", "true");
+    timer = setTimeout(function(){ img.removeAttribute("src"); img.style.transform = ""; }, 350);
+  }
+  document.addEventListener("click", function(e){
+    var th = e.target.closest(".pic img");
+    if (th) open(th);
+  });
+  lb.addEventListener("click", function(e){ if (e.target !== img) close(); });   // мимо фото или ✕
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") close(); });
 })();
 </script>
 </body>

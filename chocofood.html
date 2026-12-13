@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0906">
+<title>Шашлык Рыба Пивко — Меню (Chocofood, Freedom Еда)</title>
+<style>
+  :root{
+    --bg:#0b0906;
+    --bg2:#141009;
+    --card:#1a1510;
+    --card2:#221a11;
+    --line:#3a2c17;
+    --gold:#f5b942;
+    --gold2:#ffd87a;
+    --gold-deep:#c8881c;
+    --fire:#ff6a00;
+    --text:#f3e9d8;
+    --muted:#a2947c;
+    --ok:#2fb568;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* двойной тап не зумит страницу (пинч-зум при этом остаётся) */
+  html,body{margin:0;padding:0;touch-action:manipulation}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% 0%, #2a1605 0%, rgba(42,22,5,0) 60%),
+      linear-gradient(180deg,#0b0906 0%, #100c07 100%) fixed;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;line-height:1.35;
+    padding:0 0 calc(104px + var(--safe-b));
+    overscroll-behavior-y:none;
+  }
+  header, main, footer{
+    max-width:560px;margin-left:auto;margin-right:auto;
+    padding-left:16px;padding-right:16px;
+  }
+
+  /* ---------- Шапка ---------- */
+  header{text-align:center;padding-top:22px;padding-bottom:14px}
+  .flame{font-size:28px;line-height:1}
+  h1{
+    margin:6px 0 2px;font-size:30px;line-height:1.05;letter-spacing:.5px;
+    font-weight:800;text-transform:uppercase;
+    background:linear-gradient(180deg,#fff2cf 0%,var(--gold2) 35%,var(--gold) 60%,var(--gold-deep) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 28px rgba(245,185,66,.25);
+  }
+  .sub{color:var(--muted);font-size:12.5px;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+  .table-badge{
+    display:inline-flex;align-items:center;margin-top:12px;
+    background:rgba(245,185,66,.1);border:1px solid rgba(245,185,66,.35);
+    color:var(--gold2);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;
+  }
+
+  /* ---------- Полоса категорий + переключатель языка ----------
+     одна строка, без плашек и обводок: только текст и тонкие разделители.
+     Категории прокручиваются по горизонтали, язык закреплён у правого края. */
+  nav{
+    position:sticky;top:0;z-index:40;
+    margin:14px 0 0;
+    background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .navrow{max-width:560px;margin:0 auto;padding:2px 10px 4px}
+  .navrow::after{content:"";display:block;clear:both}
+  /* язык прижат к правому краю первого ряда, категории обтекают его */
+  /* переключатель языка — в золотой рамочке */
+  .lang{
+    float:right;display:flex;align-items:center;
+    margin:4px 0 4px 6px;padding:0 2px;
+    border:1px solid var(--gold-deep);border-radius:8px;
+    background:rgba(245,185,66,.06);
+  }
+  .lang button{
+    border:none;cursor:pointer;background:transparent;color:var(--muted);
+    font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:.3px;
+    padding:5px 5px;
+  }
+  .lang button.on{color:var(--gold2)}
+  .navscroll{text-align:center}
+  .navscroll a{
+    position:relative;display:inline-block;
+    text-decoration:none;white-space:nowrap;
+    font-size:12.5px;font-weight:700;color:var(--gold2);
+    padding:8px 9px;            /* ~33px по высоте — палец попадает */
+  }
+  .navscroll a:active{color:#fff}
+  .navscroll a::before{         /* разделитель слева от категории */
+    content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+    width:1px;height:12px;background:var(--line);
+  }
+  /* в начале ряда разделитель не нужен — класс ставит markRows() */
+  .navscroll a.rowstart::before{display:none}
+
+  /* ---------- Секции ---------- */
+  section{margin-top:26px;scroll-margin-top:calc(var(--navh, 96px) + 8px)}
+  h2{
+    display:flex;align-items:center;gap:10px;
+    margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:1.6px;
+    text-transform:uppercase;color:var(--gold);
+  }
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+  /* ---------- Карточка позиции ---------- */
+  .item{
+    display:flex;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 12px 12px 14px;margin-bottom:9px;
+    transition:border-color .15s, background .15s;
+  }
+  .item.active{border-color:rgba(245,185,66,.65);background:var(--card2)}
+  .info{flex:1;min-width:0}
+  .name{font-size:15.5px;font-weight:700;line-height:1.25}
+  .wt{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;white-space:nowrap}
+  .desc{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+  .price{
+    font-size:15px;font-weight:800;color:var(--gold2);
+    white-space:nowrap;margin-left:auto;padding-left:6px;
+  }
+
+  /* ---------- Кнопки +/- ---------- */
+  .ctrl{flex:0 0 auto;display:flex;align-items:center}
+  .add{
+    width:38px;height:38px;border-radius:50%;border:none;
+    background:linear-gradient(145deg,var(--gold2),var(--gold-deep));
+    color:#2a1a04;font-size:24px;font-weight:700;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 3px 12px rgba(245,185,66,.28);
+  }
+  .add:active{transform:scale(.92)}
+  .stepper{
+    display:flex;align-items:center;gap:2px;
+    background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.45);
+    border-radius:999px;padding:3px;
+  }
+  .stepper button{
+    width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;
+    background:transparent;color:var(--gold2);font-size:21px;font-weight:700;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .stepper button:active{background:rgba(245,185,66,.2)}
+  .qty{min-width:26px;text-align:center;font-size:16px;font-weight:800;color:#fff}
+  .hidden{display:none !important}
+
+  /* ---------- Сеты ---------- */
+  .set{
+    position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#231a0e 0%,#1a1510 55%,#2a1d0c 100%);
+    border:1px solid rgba(245,185,66,.4);
+  }
+  .set::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,var(--fire),var(--gold2));
+  }
+  .set{padding-left:10px}
+  .set .name{color:var(--gold2);font-size:16.5px;letter-spacing:.2px}
+  .pic{flex:0 0 84px}
+  .pic img{
+    display:block;width:84px;height:64px;object-fit:cover;
+    border-radius:7px;border:1px solid rgba(245,185,66,.28);
+  }
+  .pic img{cursor:zoom-in}
+
+  /* ---------- Фото на весь экран ----------
+     открывается из миниатюры (FLIP-анимация), закрывается кликом мимо фото, ✕ или Esc */
+  .lb{
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(5,4,2,0);visibility:hidden;
+    transition:background .3s ease, visibility 0s linear .3s;
+    cursor:zoom-out;
+  }
+  .lb.show{background:rgba(5,4,2,.9);visibility:visible;transition:background .3s ease}
+  .lb img{
+    display:block;max-width:94vw;max-height:94vh;
+    border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    transform-origin:center center;cursor:default;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
+  }
+  .lb-close{
+    position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-deep);
+    background:rgba(20,16,9,.8);color:var(--gold2);font-size:22px;line-height:1;
+    cursor:pointer;opacity:0;transition:opacity .3s ease;
+  }
+  .lb.show .lb-close{opacity:1}
+  /* у сетов цена уходит под описание — узкой колонке так просторнее */
+  .set .info .price{margin-left:0;padding-left:0;margin-top:6px;font-size:16px}
+  .set .price{font-size:17px}
+  .gift{color:var(--fire);font-weight:700}
+
+  .note{
+    background:rgba(255,106,0,.1);border:1px solid rgba(255,106,0,.3);
+    border-radius:12px;padding:11px 13px;font-size:13px;color:#ffc98f;margin-bottom:14px;
+  }
+
+  /* ---------- Нижняя панель ---------- */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:flex;align-items:center;gap:12px;
+    max-width:560px;margin:0 auto;
+    padding:12px 16px calc(12px + var(--safe-b));
+    background:linear-gradient(180deg,rgba(11,9,6,0) 0%,rgba(11,9,6,.92) 28%,#0b0906 65%);
+    transform:translateY(130%);transition:transform .28s cubic-bezier(.3,.8,.4,1);
+    pointer-events:none;
+  }
+  .bar.show{transform:translateY(0);pointer-events:auto}
+  .cartbtn{
+    position:relative;flex:0 0 auto;
+    width:56px;height:56px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card2);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.6);
+  }
+  .cartbtn svg{width:26px;height:26px;stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .badge{
+    position:absolute;top:-4px;right:-4px;min-width:23px;height:23px;padding:0 6px;
+    border-radius:999px;background:var(--fire);color:#fff;
+    font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    border:2px solid #0b0906;
+  }
+  .orderbtn{
+    flex:1;height:56px;border:none;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,var(--gold2) 0%,var(--gold) 45%,var(--gold-deep) 100%);
+    color:#241603;font-weight:800;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 6px 22px rgba(245,185,66,.3);
+    padding:0 16px;
+  }
+  .orderbtn:active{transform:scale(.98)}
+  .orderbtn .t{font-size:17px}
+  .orderbtn .s{font-size:17px;font-weight:900}
+  .orderbtn .sep{width:1px;height:22px;background:rgba(36,22,3,.3)}
+
+  /* ---------- Корзина (шторка) ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);
+    opacity:0;pointer-events:none;transition:opacity .25s;
+    backdrop-filter:blur(2px);
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:70;
+    max-width:560px;margin:0 auto;
+    background:var(--bg2);border:1px solid var(--line);border-bottom:none;
+    border-radius:22px 22px 0 0;
+    padding:8px 16px calc(20px + var(--safe-b));
+    max-height:82vh;display:flex;flex-direction:column;
+    transform:translateY(100%);transition:transform .3s cubic-bezier(.3,.8,.4,1);
+  }
+  .sheet.show{transform:translateY(0)}
+  .grip{width:42px;height:4px;border-radius:99px;background:#4a3a22;margin:6px auto 14px}
+  .sheet h3{margin:0 0 4px;font-size:19px;color:var(--gold2);font-weight:800}
+  .sheet .meta{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .mode{
+    display:flex;gap:4px;padding:4px;margin-bottom:6px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;
+  }
+  .mode button{
+    flex:1;padding:9px 6px;border:none;border-radius:9px;cursor:pointer;
+    background:transparent;color:var(--muted);
+    font-size:13.5px;font-weight:700;font-family:inherit;
+  }
+  .mode button.on{
+    background:linear-gradient(145deg,var(--gold2),var(--gold-deep));
+    color:#2a1a04;
+  }
+  /* опция «на шампурах» — доставка и «с собой», когда в корзине есть шашлык */
+  .skopt{
+    display:flex;align-items:center;gap:10px;width:100%;
+    padding:10px 12px;margin:2px 0 6px;cursor:pointer;text-align:left;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;
+    color:var(--text);font-family:inherit;font-size:14.5px;font-weight:700;
+  }
+  .skopt.on{border-color:rgba(245,185,66,.65);background:rgba(245,185,66,.12)}
+  .skopt .box{
+    flex:0 0 22px;height:22px;border-radius:6px;border:2px solid var(--gold-deep);
+    display:flex;align-items:center;justify-content:center;
+    color:#2a1a04;font-size:15px;font-weight:900;line-height:1;
+  }
+  .skopt.on .box{background:linear-gradient(145deg,var(--gold2),var(--gold-deep));border-color:var(--gold2)}
+  .skopt.on .box::after{content:"✓"}
+  .skopt .sl{flex:1;min-width:0}
+  .skopt .sl small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}
+  .skopt .sp{color:var(--gold2);font-weight:800;white-space:nowrap}
+  .skwarn{margin:0 0 6px;padding:9px 12px;font-size:12.5px}
+  /* всплывающее предложение «на шампурах» перед отправкой заказа */
+  .ask{
+    position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .ask.show{opacity:1;pointer-events:auto}
+  .askbox{
+    width:100%;max-width:380px;text-align:center;
+    background:var(--bg2);border:1px solid rgba(245,185,66,.45);border-radius:20px;
+    padding:20px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.7);
+    transform:scale(.94);transition:transform .2s;
+  }
+  .ask.show .askbox{transform:scale(1)}
+  .askbox .ico{font-size:38px;line-height:1}
+  .askbox h3{margin:8px 0 4px;font-size:20px;font-weight:800;color:var(--gold2)}
+  .askbox .calc{font-size:14px;color:var(--muted);margin-bottom:12px}
+  .askbox .calc b{color:var(--text)}
+  .askbox .note{text-align:left;font-size:12.5px;padding:9px 12px;margin-bottom:14px}
+  .askbox .orderbtn{width:100%;flex:none;font-size:16.5px;font-family:inherit}
+  .askbox .no{
+    width:100%;height:50px;margin-top:9px;border-radius:14px;cursor:pointer;
+    background:transparent;border:1px solid var(--line);color:var(--text);
+    font-family:inherit;font-size:15.5px;font-weight:700;
+  }
+  .askbox .no:active{background:rgba(255,255,255,.06)}
+  .cartlist{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+  .crow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(58,44,23,.55)}
+  .crow .cn{flex:1;min-width:0;font-size:14.5px;font-weight:600}
+  .crow .cn small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}
+  .crow .cs{font-size:14.5px;font-weight:800;color:var(--gold2);white-space:nowrap}
+  .crow.calc .cn{color:var(--muted);font-weight:600}
+  .crow.calc .cs{color:var(--text);font-weight:700}
+  .total{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:14px 0 16px;font-size:16px;font-weight:700;
+  }
+  .total b{font-size:23px;color:var(--gold2)}
+  .sheet .orderbtn{width:100%;flex:0 0 56px}   /* не даём кнопке сплющиться, когда шторка заполнена */
+  .clear{
+    background:none;border:none;color:var(--muted);font-size:13px;
+    text-decoration:underline;cursor:pointer;padding:10px;display:block;margin:4px auto 0;
+  }
+
+  /* ---------- Блок интеграции в шапке ---------- */
+  .integ{
+    margin:14px auto 0;text-align:left;
+    background:rgba(245,185,66,.08);border:1px solid var(--gold-deep);border-radius:14px;
+    padding:13px 14px;
+  }
+  .integ-t{color:var(--gold2);font-weight:800;font-size:15px;line-height:1.25}
+  .integ-s{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.35}
+  .integ-b{
+    display:block;width:100%;margin-top:11px;border:none;border-radius:11px;cursor:pointer;
+    background:linear-gradient(145deg,var(--gold2),var(--gold-deep));color:#2a1a04;
+    font-family:inherit;font-size:15px;font-weight:800;padding:12px 10px;
+  }
+  .integ-b.ok{background:var(--ok);color:#fff}
+  .integ-l{
+    display:block;margin:8px auto 0;background:none;border:none;cursor:pointer;
+    color:var(--gold2);font-family:inherit;font-size:12.5px;text-decoration:underline;padding:4px;
+  }
+  .integ-d{margin-top:6px;font-size:12.5px;color:var(--muted)}
+  .integ-d summary{cursor:pointer;text-align:center}
+  .integ-d pre{
+    white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;
+    background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    padding:10px;margin:8px 0 0;font-size:11.5px;color:var(--text);
+  }
+  .item.stop{opacity:.5}
+  .stoptag{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;max-width:70px}
+  footer{text-align:center;color:var(--text);font-size:15.5px;padding-top:30px;padding-bottom:14px;line-height:1.9}
+  footer a{color:var(--gold2);text-decoration:none;font-weight:800;font-size:22px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="flame">🔥</div>
+  <h1>Шашлык<br>Рыба Пивко</h1>
+  <div class="sub" id="subTitle">Меню</div>
+  <div class="sub">Chocofood · Freedom Еда · шампур в цене</div>
+  <div class="integ">
+    <div class="integ-t">Версия для интеграции с Chocofood и Freedom Еда</div>
+    <div class="integ-s">Позиции, цены и варианты — один в один как в Яндекс Еде (сверено 14.12.2026).
+      Ниже — готовая инструкция для Claude: скопируйте и вставьте в чат, в ней уже всё меню.</div>
+    <button type="button" class="integ-b" id="copyClaude">📋 Скопировать инструкцию для Claude</button>
+    <button type="button" class="integ-l" id="copyJson">Скопировать только меню (JSON)</button>
+    <details class="integ-d"><summary>Показать инструкцию</summary><pre id="claudeText"></pre></details>
+  </div>
+  <div class="table-badge" id="tableBadge"><span id="tableWord">Столик №</span><span id="tableNum">—</span></div>
+</header>
+
+<nav>
+  <div class="navrow">
+    <div class="lang" id="lang">
+      <button type="button" data-lang="ru" class="on">РУС</button>
+      <button type="button" data-lang="kk">ҚАЗ</button>
+      <button type="button" data-lang="en">ENG</button>
+    </div>
+    <div class="navscroll" id="navscroll"></div>
+  </div>
+</nav>
+
+<main id="menu"></main>
+
+<footer>
+  <span id="footText">Заказ / Тапсырыс — доставка и самовывоз</span><br>
+  <a href="tel:+77712355592">8 771 235 55 92</a>
+</footer>
+
+<!-- Нижняя панель -->
+<div class="bar" id="bar">
+  <button class="cartbtn" id="cartBtn" aria-label="Корзина">
+    <svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11.5a2 2 0 0 0 2 1.5h7.3a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+    <span class="badge" id="badge">0</span>
+  </button>
+  <button class="orderbtn" id="orderBtn">
+    <span class="s" id="barSum">0 ₸</span>
+    <span class="sep"></span>
+    <span class="t" id="barOrderText">Заказать</span>
+  </button>
+</div>
+
+<!-- Корзина -->
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet">
+  <div class="grip"></div>
+  <h3 id="sheetTitle">Ваш заказ</h3>
+  <div class="meta" id="sheetMeta">Столик №—</div>
+  <div class="mode" id="mode">
+    <button type="button" class="on" data-mode="hall">В зале</button>
+    <button type="button" data-mode="away">С собой</button>
+  </div>
+  <button type="button" class="skopt hidden" id="skBtn" aria-pressed="false">
+    <span class="box"></span>
+    <span class="sl"><span id="skText">На шампурах</span><small id="skCalc"></small></span>
+    <span class="sp" id="skPrice"></span>
+  </button>
+  <div class="note skwarn hidden" id="skWarn"></div>
+  <div class="cartlist" id="cartlist"></div>
+  <div class="total"><span id="totalWord">Итого</span><b id="sheetSum">0 ₸</b></div>
+  <button class="orderbtn" id="orderBtn2">
+    <span class="t" id="sendText">Отправить заказ в WhatsApp</span>
+  </button>
+  <button class="clear" id="clearBtn">Очистить корзину</button>
+</div>
+
+<!-- Предложение «на шампурах» -->
+<div class="lb" id="lb" aria-hidden="true">
+  <img id="lbImg" alt="">
+  <button type="button" class="lb-close" id="lbClose" aria-label="Закрыть">✕</button>
+</div>
+<div class="ask" id="ask">
+  <div class="askbox" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+    <div class="ico">🍢</div>
+    <h3 id="askTitle"></h3>
+    <div class="calc" id="askCalc"></div>
+    <div class="note" id="askWarn"></div>
+    <button type="button" class="orderbtn" id="askYes"></button>
+    <button type="button" class="no" id="askNo"></button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var PHONE = "77712355592";
+
+var MENU = /* сгенерировано make-chocofood.js из кабинета Яндекс Еды, 14.12.2026 */
+[{"id":"sets","title":"Сеты","sets":true,"items":[{"n":"Сет 1 «Дастархан»","p":17420,"yd":"Шашлык из баранины (10 шт.), шашлык из окорочков (5 шт.)","d":"10 Баранина + 5 Окорочка <span class='gift'>в подарок</span>","ph":"set1","parts":{"Баранина":10,"Окорочка":5}},
+  {"n":"Сет 2 «На двоих»","p":8690,"yd":"Шашлык из баранины (5 шт.), шашлык из окорочков (2 шт.)","d":"5 Баранина + 2 Окорочка <span class='gift'>в подарок</span>","ph":"set2","parts":{"Баранина":5,"Окорочка":2}},
+  {"n":"Сет 3 «Той»","p":35090,"yd":"Шашлык из баранины (20 шт.), окорочка (5 шт.), крылышки (5 шт.), филе (5 шт.)","d":"20 Баранина + 5 Окорочка + 5 Крылышки + 5 Филе <span class='gift'>в подарок</span>","ph":"set3","parts":{"Баранина":20,"Окорочка":5,"Крылышки":5,"Филе":5}},
+  {"n":"Сет 4 «Утиная охота»","p":10650,"yd":"Шашлык из утки (10 шт.), шашлык из окорочков (3 шт.)","d":"10 Утка + 3 Окорочка <span class='gift'>в подарок</span>","ph":"set4","parts":{"Утка":10,"Окорочка":3}},
+  {"n":"Сет 5 «Крылатый»","p":10650,"yd":"Шашлык из крылышек (10 шт.), шашлык из окорочков (3 шт.)","d":"10 Крылышки + 3 Окорочка <span class='gift'>в подарок</span>","img":"img/set5.jpg","parts":{"Крылышки":10,"Окорочка":3}},
+  {"n":"Сет 6 «Восточный»","p":10650,"yd":"Сытное ассорти из сочных люля-кебабов (10 шт.) и ароматного шашлыка из куриных окорочков (3 шт.). Каждый шашлык приготовлен на отдельном алюминиевом шампуре","d":"10 Люля + 3 Окорочка <span class='gift'>в подарок</span>","ph":"set6","parts":{"Люля":10,"Окорочка":3}},
+  {"n":"Сет 7 «Нежный»","p":10650,"yd":"Ассорти из сочного шашлыка из куриного филе (10 шт.) и ароматного шашлыка из куриных окорочков (3 шт.). Каждый шашлык приготовлен на алюминиевом шампуре","d":"10 Филе + 3 Окорочка <span class='gift'>в подарок</span>","img":"img/set7.jpg","parts":{"Филе":10,"Окорочка":3}},
+  {"n":"Куриные и сырные закуски","p":6330,"yd":"Аппетитный сет закусок - хрустящие куриные и нежные сырные блюда с двумя видами соусов","d":"Сырные шарики, сырные палочки, наггетсы, стрипсы, белый и красный соус","w":580,"ph":"zakuski-set"},
+  {"n":"Арахис, фисташки, курт и чечил к пиву","p":5830,"yd":"Ассорти к пиву из ароматного арахиса, хрустящих фисташек, пикантного курта и нежного чечила. Идеальное сочетание вкусов для приятного вечера","w":400,"ph":"k-pivu"}]},
+{"id":"shashlyk","title":"Шашлыки","sets":false,"items":[{"n":"Баранина","p":1720,"yd":"Шашлык из баранины. Подаётся на алюминиевом шампуре. Маринад по домашнему рецепту","w":90,"ph":"baranina"},
+  {"n":"Шашлык «Наполеон» из баранины","p":1720,"yd":"Сочная баранина, нарезанная тонкими слоями и приготовленная на открытом огне до аппетитной румяной корочки. Сохраняет насыщенный мясной вкус и аромат гриля. Подаётся на алюминиевом шампуре (1 шт.)","w":100,"ph":"napoleon"},
+  {"n":"Шашлык «Рулет» из говядины","p":1220,"yd":"Сочная говядина, свернутая в аппетитный рулет и приготовленная на открытом огне до румяной корочки. Подаётся на алюминиевом шампуре (1 шт.)","w":90,"ph":"rulet"},
+  {"n":"Шампиньоны","p":1390,"yd":"Сочные шампиньоны, замаринованные в специях и обжаренные на открытом огне до аппетитной золотистой корочки. Подаётся на алюминиевом шампуре (1 шт.)","w":190,"ph":"shampinony"},
+  {"n":"Крылышки","p":1050,"yd":"Сочные куриные крылышки, замаринованные в специях и приготовленные на открытом огне до аппетитной румяной корочки. Подаётся на алюминиевом шампуре (1 шт.)","w":140,"ph":"krylyshki"},
+  {"n":"Филе","p":1050,"yd":"Шашлык из куриного филе (1 шт.). Подаётся на алюминиевом шампуре","w":120,"ph":"file"},
+  {"n":"Утка","p":1050,"yd":"Сочное и ароматное утиное мясо, замаринованное в специях и приготовленное на открытом огне до аппетитной румяной корочки. Подаётся на алюминиевом шампуре (1 шт.)","w":130,"ph":"utka"},
+  {"n":"Люля","p":1050,"yd":"Сочный мясной фарш с ароматными специями, приготовленный на открытом огне до румяной корочки с аппетитным ароматом дымка. Подаётся на алюминиевом шампуре (1 шт.)","w":90,"ph":"lyulya"},
+  {"n":"Люля в оболочке","p":1050,"yd":"Сочный и ароматный люля-кебаб с нежной мясной начинкой, приготовленный на открытом огне до румяной корочки. Подаётся на алюминиевом шампуре (1 шт.)","w":90,"ph":"lyulya-obolochka"},
+  {"n":"Окорочка","p":640,"yd":"Сочное и ароматное мясо куриных окорочков, приготовленное на открытом огне до румяной корочки. Подаётся на алюминиевом шампуре (1 шт.)","w":110,"ph":"okorochka"},
+  {"n":"Ребрышки","p":1220,"yd":"Шашлык из бараньих рёбрышек. Подаётся на алюминиевом шампуре","w":110,"ph":"rebryshki"},
+  {"n":"Стейк","p":7200,"yd":"Стейк из говядины на мангале. Подаётся на алюминиевом шампуре","w":350,"ph":"steik"},
+  {"n":"Печень в оболочке","p":800,"yd":"Баранья печень в оболочке","w":110,"ph":"pechen"}]},
+{"id":"pervoe","title":"Первое","sets":false,"items":[{"n":"Шорпа из сайгака","p":2500,"yd":"Наваристый суп из мяса сайгака с овощами","w":450,"ph":"shorpa-saigak"},
+  {"n":"Шорпа из баранины","p":2500,"yd":"Сытный ароматный суп с нежной бараниной и сочными овощами в насыщенном мясном бульоне","w":450,"ph":"shorpa-baranina"},
+  {"n":"Лапша","p":2340,"yd":"Ароматный суп с нежным куриным мясом и домашней лапшой в насыщенном курином бульоне","w":400,"ph":"lapsha"},
+  {"n":"Пельмени в бульоне","p":2670,"yd":"Сочные пельмени с мясной начинкой, поданные в горячем ароматном бульоне. Сытное и согревающее блюдо с насыщенным домашним вкусом","w":400,"ph":"pelmeni"},
+  {"n":"Лагман","p":2670,"yd":"Тянутая лапша с сочным мясом и ароматными овощами в насыщенной подливе","w":450,"ph":"lagman"},
+  {"n":"Пельмени в красном бульоне","p":2670,"yd":"Сочные пельмени с мясной начинкой, поданные в горячем ароматном бульоне. Сытное и согревающее блюдо с насыщенным домашним вкусом","w":400,"ph":"pelmeni-krasnyi"}]},
+{"id":"vtoroe","title":"Второе","sets":false,"items":[{"n":"Мясо по-тайски","p":2500,"yd":"Говядина с овощами в остром соусе","w":300,"ph":"myaso-tai"},
+  {"n":"Фри с мясом","p":3170,"yd":"Хрустящий картофель фри в сочетании с сочным, обжаренным до золотистой корочки мясом","w":400,"ph":"fri-myaso"},
+  {"n":"Курица с грибами","p":3170,"yd":"Куриное филе с грибами в сливочном соусе","w":350,"ph":"kurica-griby"},
+  {"n":"Куырдак из баранины","p":5840,"yd":"Традиционное казахское жаркое из сочной баранины с картофелем, приготовленное до мягкости и насыщенного вкуса","w":400,"ph":"kuyrdak-baranina"},
+  {"n":"Куырдак из сайгака","p":4170,"yd":"Казахское жаркое из сайгака с картофелем","w":400,"ph":"kuyrdak-saigak"},
+  {"n":"Гуйру","p":2670,"yd":"Обжаренная лапша с сочным мясом и ароматными овощами, приготовленными на сильном огне","w":450,"ph":"guiru"},
+  {"n":"Окорочка в кисло-сладком соусе с картофелем","p":2820,"yd":"Сочные куриные окорочка с аппетитной корочкой, дополненные ароматным кисло-сладким соусом и нежным картофелем","w":450},
+  {"n":"Тебян","p":5840,"yd":"Жареная баранина с овощами","w":400,"ph":"tebyan"},
+  {"n":"Цомян","p":2670,"yd":"Жареная лапша с сочным мясом и овощами, приготовленная на сильном огне с насыщенным ароматом и ярким вкусом","w":450,"ph":"tsomyan"},
+  {"n":"Пельмени во фритюре","p":2500,"yd":"Хрустящие пельмени с сочной начинкой, обжаренные во фритюре","w":200,"stop":true},
+  {"n":"Дин-Дин Цомян","p":2840,"yd":"Пряное блюдо в азиатском стиле с насыщенным вкусом. Сочные ингредиенты и ароматные специи создают яркий гастрономический опыт","w":300,"ph":"din-din"},
+  {"n":"Куырдак из конины","p":5840,"yd":"Казахское жаркое из сайгака с картофелем","w":400,"ph":"kuyrdak-konina"},
+  {"n":"Бешбармак из конины","p":30000,"yd":"Сытное и аппетитное блюдо на компанию","w":1000,"ph":"beshbarmak"}]},
+{"id":"salaty","title":"Салаты","sets":false,"items":[{"n":"Оливье","p":3820,"yd":"Традиционный салат с вареной колбасой, отварными овощами и яйцом. Гармоничное сочетание хрустящих огурцов, зелёного горошка и майонезной заправки делает этот салат сытным украшением стола","w":300,"ph":"olivie"},
+  {"n":"Крабовый","p":3820,"yd":"Нежный и сочный салат с крабовыми палочками, рассыпчатым рисом, свежим огурцом, яйцом и сладкой кукурузой, дополненный майонезной заправкой. Любимый вкус, знакомый с детства","w":300,"ph":"krabovyi"},
+  {"n":"Свежий","p":2150,"yd":"Лёгкий и сочный салат из спелых помидоров, свежих огурцов и лука с ароматной зеленью и растительным маслом","w":250,"ph":"svezhii"},
+  {"n":"Ачи-чук","p":2150,"yd":"Освежающий салат, раскрывающий чистый вкус сочных томатов и сладкого лука, нарезанных до прозрачности. Легкая острота перца делают этот салат незаменимой классикой восточного стола","w":250,"ph":"achichuk"},
+  {"n":"Греческий","p":3670,"yd":"Лёгкий салат из свежих овощей с нежным сыром фета, маслинами и ароматной заправкой","w":300,"ph":"grecheskii"}]},
+{"id":"hleb","title":"Хлеб и соусы","sets":false,"items":[{"n":"Хлеб — корзина","p":500,"yd":"Ассорти свежего домашнего хлеба с хрустящей корочкой и нежным мякишем, подаётся в хлебной корзине","w":250,"ph":"hleb"},
+  {"n":"Соус белый","p":340,"yd":"Белый чесночный соус","w":50,"ph":"sous-belyi"},
+  {"n":"Соус красный","p":340,"yd":"Красный томатный соус","w":50,"ph":"sous-krasnyi"},
+  {"n":"Чертополох","p":1600,"yd":"Ароматная овощная закуска с насыщенным томатным вкусом, чесночной ноткой и лёгкой пикантностью специй","w":500,"ph":"chertopoloh"}]},
+{"id":"limonady","title":"Лимонады","sets":false,"items":[{"n":"Манго-маракуйя","p":2000,"yd":"Яркий тропический напиток с насыщенным вкусом спелого манго и лёгкой кислинкой маракуйи","v":1000,"ph":"lim-mango"},
+  {"n":"Киви-лайм","p":2000,"yd":"Освежающий лимонад с ярким вкусом спелого киви и лёгкой цитрусовой кислинкой лайма","v":1000,"ph":"lim-kivi"},
+  {"n":"Клубника","p":2000,"yd":"Клубничный лимонад собственного приготовления","v":1000,"ph":"lim-klubnika"},
+  {"n":"Мохито","p":2000,"yd":"Освежающий безалкогольный мохито с ароматной мятой, сочным лаймом и лёгкой цитрусовой свежестью","v":1000,"ph":"lim-mohito"},
+  {"n":"Малина","p":2000,"yd":"Домашний малиновый лимонад","v":1000,"ph":"lim-malina"}]},
+{"id":"napitki","title":"Напитки","sets":false,"items":[{"n":"Кока-кола 1 л","p":1340,"yd":"Освежающий газированный напиток","ph":"coca-1l","v":1000},
+  {"n":"Фанта","p":1340,"yd":"Освежающий газированный напиток","v":1000,"ph":"fanta"},
+  {"n":"Спрайт","p":1340,"yd":"Освежающий газированный напиток","v":1000,"ph":"sprite"},
+  {"n":"Пепси","p":1340,"yd":"Освежающий газированный напиток","v":1000,"ph":"pepsi"},
+  {"n":"Алекс","p":1340,"yd":"Освежающий газированный напиток","v":1500,"ph":"alex"},
+  {"n":"Fusetea Персик","p":1340,"yd":"Холодный чай, вкус персик","v":1000,"ph":"fuse-persik"},
+  {"n":"Fusetea Лимон","p":1340,"yd":"Холодный чай, вкус лимон","v":1000,"ph":"fuse-limon"},
+  {"n":"Fusetea Манго и ромашка","p":1340,"yd":"Холодный чай, вкус манго и ромашка","v":1000,"ph":"fuse-mango-romashka"},
+  {"n":"Fusetea Манго и ананас","p":1340,"yd":"Холодный чай, вкус манго и ананас","v":1000,"ph":"fuse-mango-ananas"},
+  {"n":"Fusetea Арбуз","p":1340,"yd":"Холодный чай, вкус арбуз","v":1000,"ph":"fuse-arbuz"},
+  {"n":"Maxi Чай Зелёный с лимоном","p":1340,"yd":"Холодный чай Maxi Чай, вкус зелёный с лимоном","v":1200,"ph":"maxi-zel-limon"},
+  {"n":"Maxi Чай Чёрный с персиком","p":1340,"yd":"Холодный чай, вкус чёрный с персиком","v":1200,"ph":"maxi-persik"},
+  {"n":"Maxi Чай Чёрный с клубникой","p":1340,"yd":"Maxi Чай Чёрный с клубникой","v":1200,"ph":"maxi-klubnika"},
+  {"n":"Maxi Чай Чёрный с лесными ягодами","p":1340,"yd":"Чёрный с лесными ягодами","v":1200,"ph":"maxi-yagody"},
+  {"n":"Maxi Чай Лайм и мята","p":1340,"yd":"Холодный чай Maxi Чай","v":1200,"ph":"maxi-laim-myata"},
+  {"n":"Морс из каркаде","p":1200,"yd":"Напиток собственного приготовления","v":500,"ph":"mors-karkade"},
+  {"n":"Кока-кола 0,5 л","p":1000,"yd":"Освежающий газированный напиток","ph":"coca-05","v":500},
+  {"n":"Кока-кола 2 л","p":1840,"yd":"Освежающий газированный напиток","ph":"coca-2l","v":2000}]},
+{"id":"zakuski","title":"Закуски","sets":false,"items":[{"n":"Арахис","p":1000,"yd":"Хрустящий обжаренный арахис с насыщенным ореховым вкусом и лёгкой солёной ноткой","w":100,"ph":"arahis"},
+  {"n":"Grenki «Кириешки»","p":840,"yd":"Хрустящие гренки‑кириешки с ярким томатным вкусом и пикантной остротой","w":100,"ph":"grenki-kirieshki"},
+  {"n":"Фисташки","p":1340,"yd":"Хрустящие фисташки с насыщенным ореховым вкусом и лёгкой солёной ноткой","w":100,"ph":"fistashki"},
+  {"n":"Лейс большой","p":2000,"yd":"Чипсы Lay's, большая пачка","d":"Вкусы: сметана и зелень, лосось, краб, сыр, шашлык","w":140,"ph":"lays-big","opts":{"name":"Вкусы в ассортименте","values":["Сметана и зелень","Лосось","Краб","Сыр","Шашлык"]}},
+  {"n":"Лейс маленький","p":1670,"yd":"Чипсы Lay's, маленькая пачка","d":"Вкусы: лобстер, сметана и зелень, краб, паприка, сметана и лук","w":70,"ph":"lays-small","opts":{"name":"Вкусы в ассортименте","values":["Лобстер","Сметана и зелень","Краб","Паприка","Сметана и лук"]}},
+  {"n":"Кириешки «Сёмга с соусом»","p":840,"yd":"Хрустящие сухарики с насыщенным вкусом сёмги и нежными соусными нотками. Аппетитная закуска для любителей рыбного вкуса","w":60,"ph":"kirieshki-semga"},
+  {"n":"Гризли","p":1670,"yd":"Чипсы Гризли","d":"Вкус: сметана и лук","w":100,"ph":"grizzly","opts":{"name":"Вкусы в ассортименте","values":["Сметана и лук"]}},
+  {"n":"Курт","p":1670,"yd":"Курт — это засоленный и высушенный сыр","w":50,"ph":"kurt"},
+  {"n":"Чечил","p":1340,"yd":"Копчёный сыр-косичка чечил","w":100,"ph":"chechil"},
+  {"n":"Арахис в глазури","p":1200,"yd":"Хрустящий обжаренный арахис в аппетитной глазури с оригинальным солоноватым вкусом красной икры. Необычная закуска для любителей ярких вкусов","d":"Вкусы: икра, сыр","w":100,"ph":"arahis-glazur","opts":{"name":"Вкусы в ассортименте","values":["Икра","Сыр"]}},
+  {"n":"Кириешки","p":340,"yd":"Хрустящие сухарики с насыщенным вкусом и ароматом специй. Хорошо подходят для перекуса или в качестве закуски к напиткам","d":"Вкусы: шашлык, курица, ветчина и сыр, охотничьи колбаски, красная икра","w":40,"ph":"kirieshki","opts":{"name":"Вкусы в ассортименте","values":["Шашлык","Курица","Ветчина и сыр","Охотничьи колбаски","Красная икра"]}},
+  {"n":"Арахис «Караван орехов» солёный","p":1350,"yd":"Обжаренный арахис с добавлением соли, обладающий насыщенным вкусом и приятной хрустящей текстурой","w":150,"ph":"arahis-karavan"},
+  {"n":"Семечки «Джин» солёные","p":1300,"yd":"Обжаренные полосатые семечки подсолнечника с добавлением соли, хрустящие и ароматные","w":140,"ph":"semechki-dzhin"},
+  {"n":"Семечки «Джин» полосатые","p":1300,"yd":"Обжаренные полосатые семечки подсолнечника с добавлением соли, хрустящие и ароматные","w":100,"ph":"semechki-polos"},
+  {"n":"Grenki «Гарлики»","p":1099,"yd":"Хрустящие гренки покоряют аппетитной золотистой корочкой и тёплым ароматом свежего хлеба","d":"Вкусы: телятина с аджикой, холодец с хреном, чеснок","w":90,"ph":"grenki-garliki","opts":{"name":"Вкусы в ассортименте","values":["Телятина с аджикой","Холодец с хреном","Чеснок"]}}]},
+{"id":"garniry","title":"Гарниры","sets":false,"items":[{"n":"Рис","p":670,"yd":"","w":200,"ph":"ris"},
+  {"n":"Фри","p":1340,"yd":"Хрустящая картошка фри с золотистой корочкой","w":200,"ph":"fri"}]}];
+
+/* ---------- Фото с Яндекса: ph -> миниатюра и оригинал ---------- */
+MENU.forEach(function(cat){ cat.items.forEach(function(it){
+  if (it.ph){ it.img = "img/ya/t/" + it.ph + ".jpg"; it.big = "img/ya/" + it.ph + ".jpg"; }
+}); });
+
+/* ---------- Вес сетов ----------
+   w — вес одной порции в граммах. Вес сета = сумма весов шашлыков из parts;
+   если вес хоть одного шашлыка в составе неизвестен — вес сета не пишем. */
+(function(){
+  var W = {};
+  MENU.forEach(function(cat){ cat.items.forEach(function(it){ if (it.w) W[it.n] = it.w; }); });
+  MENU[0].items.forEach(function(it){
+    if (!it.parts) return;
+    var sum = 0;
+    for (var n in it.parts){ if (!W[n]) return; sum += W[n] * it.parts[n]; }
+    it.w = sum;
+  });
+})();
+function weight(w){
+  if (!w) return "";
+  return w >= 1000 ? (String(+(w/1000).toFixed(2)).replace(".", ",") + " " + T.kg)
+                   : (w + " " + T.g);
+}
+function volume(v){
+  if (!v) return "";
+  return v >= 1000 ? (String(+(v/1000).toFixed(2)).replace(".", ",") + " " + T.l)
+                   : (v + " " + T.ml);
+}
+
+/* ---------- Цены ----------
+   ровно как в Яндекс Еде (шампур и комиссия уже внутри), ничего не пересчитываем.
+   Отдельной опции «на шампурах» и обслуживания здесь нет. */
+MENU.forEach(function(cat){ cat.note = null; cat.skewer = false; cat.items.forEach(function(it){ it.sk = 0; }); });
+
+
+/* ---------- Инструкция для Claude (кнопки в шапке) ---------- */
+(function(){
+  var ORDER_URL = location.origin + location.pathname;
+  function abs(u){ return u ? new URL(u, location.href).href : null; }
+  var data = {
+    restaurant: "Шашлык Рыба Пивко",
+    address: "Алматы, улица Ораза Жандосова, 310А",
+    phone: "+7 771 235 55 92",
+    source: "Кабинет Яндекс Еды, сверено 14.12.2026",
+    currency: "KZT",
+    categories: MENU.map(function(c){
+      return { name: c.title, items: c.items.map(function(it){
+        var o = { name: it.n, price: it.p };
+        if (it.w) o.weight_g = it.w;
+        if (it.v) o.volume_ml = it.v;
+        o.description = it.yd || "";
+        var ph = abs(it.big || it.img); if (ph) o.photo = ph;
+        if (it.opts) o.option_groups = [{ name: it.opts.name, required: true, min: 1, max: 1,
+          options: it.opts.values.map(function(v){ return { name: v, price: 0 }; }) }];
+        o.available = !it.stop;
+        return o;
+      }) };
+    })
+  };
+  var n = 0, sum = 0;
+  data.categories.forEach(function(c){ c.items.forEach(function(it){ n++; sum += it.price; }); });
+  var json = JSON.stringify(data, null, 1);
+  var text =
+"Задача: завести меню кафе «Шашлык Рыба Пивко» (Алматы, ул. Ораза Жандосова, 310А) в Chocofood и в Freedom Еда — точно так же, как оно заведено в Яндекс Еде.\n\n" +
+"Источник правды — JSON ниже (он же на странице " + ORDER_URL + "). Всего " + data.categories.length + " категорий, " + n + " позиций, сумма цен всех позиций — " + sum + " ₸.\n\n" +
+"Правила:\n" +
+"1. Цены — ровно как в поле price, в тенге. Ничего не округлять и не пересчитывать (1099 ₸ остаётся 1099 ₸). Наценки площадки к ним не добавлять.\n" +
+"2. Категории и позиции — в том же порядке и с теми же названиями (name). Вес — weight_g (граммы), объём — volume_ml (мл).\n" +
+"3. Описание — из description, без правок. Фото — скачать по ссылке photo и загрузить в карточку.\n" +
+"4. option_groups — обязательный выбор ровно одного варианта (min 1, max 1), доплата за вариант 0 ₸. У позиций без option_groups вариантов нет.\n" +
+"5. Позиции с \"available\": false завести, но сразу поставить в стоп-лист.\n" +
+"6. Ничего не добавлять и не выдумывать. Если площадка требует поле, которого нет в JSON (например, КБЖУ или состав), или чего-то не поддерживает — остановись и спроси, не заполняй наугад.\n" +
+"7. Если у площадки есть импорт из файла (Excel/CSV) или API — сначала собери файл из JSON и покажи мне его на проверку.\n" +
+"8. Перед отправкой на модерацию или публикацией покажи сводку по каждой площадке: категорий, позиций и сумма цен — должно совпасть с " + data.categories.length + " / " + n + " / " + sum + " ₸ — и дождись моего подтверждения.\n\n" +
+"Меню (JSON):\n" + json + "\n";
+
+  document.getElementById("claudeText").textContent = text;
+
+  function copy(str, btn, label){
+    function done(){
+      btn.textContent = "✓ Скопировано — вставьте в чат с Claude";
+      btn.classList.add("ok");
+      setTimeout(function(){ btn.textContent = label; btn.classList.remove("ok"); }, 2500);
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(str).then(done, fallback);
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = str; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+  var b1 = document.getElementById("copyClaude"), b2 = document.getElementById("copyJson");
+  var l1 = b1.textContent, l2 = b2.textContent;
+  b1.addEventListener("click", function(){ copy(text, b1, l1); });
+  b2.addEventListener("click", function(){ copy(json, b2, l2); });
+})();
+
+/* ---------- Казахские названия: русская строка -> казахская ----------
+   чего нет в словаре, остаётся как есть (бренды, «Оливье», «Лагман» и т.п.) */
+var KK = {
+  /* сеты */
+  "Сет 1 «Дастархан»":"Сет 1 «Дастархан»",
+  "Сет 2 «На двоих»":"Сет 2 «Екеуге»",
+  "Сет 3 «Той»":"Сет 3 «Той»",
+  "Сет 4 «Утиная охота»":"Сет 4 «Үйрек аулау»",
+  "Сет 5 «Крылатый»":"Сет 5 «Қанатты»",
+  "Сет 6 «Восточный»":"Сет 6 «Шығыс»",
+  "Сет 7 «Нежный»":"Сет 7 «Нәзік»",
+  /* разделы */
+  "Сеты":"Сеттер", "Шашлыки":"Шашлықтар", "Первое":"Бірінші тағам",
+  "Второе":"Екінші тағам", "Салаты":"Салаттар", "Хлеб":"Нан",
+  "Соусы":"Соустар", "Хлеб и соусы":"Нан мен соустар", "Закуски":"Тіскебасарлар",
+  "Лимонады":"Лимонадтар", "Напитки":"Сусындар", "Чай":"Шай",
+  "Пиво":"Сыра", "Водка":"Арақ", "Вино":"Шарап",
+
+  /* пиво */
+  "Прага, разливное":"Прага, құйма сыра",
+  "Чимкентское, разливное":"Чимкентское, құйма сыра",
+
+  /* плашка акции */
+  "🔥 Акция: баранина — 1000 ₸":"🔥 Акция: қой еті — 1000 ₸",
+
+  /* описания сетов */
+  "10 Баранина + 5 Окорочка <span class='gift'>в подарок</span>":
+    "10 Қой еті + 5 Тауық саны <span class='gift'>сыйлыққа</span>",
+  "5 Баранина + 2 Окорочка <span class='gift'>в подарок</span>":
+    "5 Қой еті + 2 Тауық саны <span class='gift'>сыйлыққа</span>",
+  "20 Баранина + 5 Окорочка + 5 Крылышки + 5 Филе <span class='gift'>в подарок</span>":
+    "20 Қой еті + 5 Тауық саны + 5 Қанат + 5 Филе <span class='gift'>сыйлыққа</span>",
+  "10 Утка + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Үйрек + 3 Тауық саны <span class='gift'>сыйлыққа</span>",
+  "10 Крылышки + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Қанат + 3 Тауық саны <span class='gift'>сыйлыққа</span>",
+  "10 Люля + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Люля + 3 Тауық саны <span class='gift'>сыйлыққа</span>",
+  "10 Филе + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Филе + 3 Тауық саны <span class='gift'>сыйлыққа</span>",
+
+  /* шашлыки */
+  "Шашлык «Наполеон» из баранины":"Қой етінен «Наполеон» шашлығы",
+  "Шашлык «Рулет» из говядины":"Сиыр етінен «Рулет» шашлығы",
+  "Баранина":"Қой еті", "Шампиньоны":"Шампиньон", "Крылышки":"Тауық қанаты",
+  "Утка":"Үйрек", "Люля в оболочке":"Қабықтағы люля", "Окорочка":"Тауық саны",
+  "Ребрышки":"Қабырға",
+
+  /* первое */
+  "Шорпа из сайгака":"Киік сорпасы", "Шорпа из баранины":"Қой сорпасы",
+  "Лапша":"Кеспе", "Лагман":"Лағман",
+
+  /* второе */
+  "Мясо по-тайски":"Тай тәсіліндегі ет", "Фри с мясом":"Етпен фри",
+  "Курица с грибами":"Саңырауқұлақпен тауық", "Куырдак из баранины":"Қой қуырдағы",
+  "Куырдак из сайгака":"Киік қуырдағы",
+  "Окорочка в кисло-сладком соусе с картофелем":"Қышқыл-тәтті соустағы тауық саны картоппен",
+
+  /* салаты и хлеб */
+  "Крабовый":"Крабты салат", "Свежий":"Балғын салат", "Хлеб — корзина":"Нан — себет",
+  "Соус белый":"Ақ соус", "Соус красный":"Қызыл соус",
+
+  /* закуски */
+  "Арахис":"Жер жаңғақ", "Фисташки":"Пісте",
+  "Лейс большой":"Lay's үлкен", "Лейс маленький":"Lay's кіші",
+  "Кириешки":"Кириешки", "Гризли":"Гризли",
+  "Курт":"Құрт", "Чечил":"Шешіл ірімшігі",
+
+  /* лимонады */
+  "Клубника":"Құлпынай", "Арбуз":"Қарбыз", "Малина":"Таңқурай",
+
+  /* напитки и чай */
+  "Fusetea Персик":"Fusetea Шабдалы",
+  "Fusetea Лимон":"Fusetea Лимон",
+  "Fusetea Лесные ягоды":"Fusetea Орман жидектері",
+  "Fusetea Манго и ромашка":"Fusetea Манго мен түймедақ",
+  "Fusetea Манго и ананас":"Fusetea Манго мен ананас",
+  "Fusetea Арбуз":"Fusetea Қарбыз",
+  "Maxi Чай Зелёный с лимоном":"Maxi Чай Лимонды жасыл",
+  "Maxi Чай Чёрный с персиком":"Maxi Чай Шабдалылы қара",
+  "Maxi Чай Чёрный с клубникой":"Maxi Чай Құлпынайлы қара",
+  "Maxi Чай Чёрный с лесными ягодами":"Maxi Чай Орман жидекті қара",
+  "Maxi Чай Лайм и мята":"Maxi Чай Лайм мен жалбыз",
+  "Молочный улун":"Сүтті улун", "Ташкентский":"Ташкент шайы",
+  "Чай малиновый":"Таңқурай шай", "Чай клубничный":"Құлпынай шай",
+
+  /* добавлено с Яндекса */
+  "Куриные и сырные закуски":"Тауық және ірімшік тіскебасарлары",
+  "Сырные шарики, сырные палочки, наггетсы, стрипсы, белый и красный соус":
+    "Ірімшік шариктері, ірімшік таяқшалары, наггетс, стрипс, ақ және қызыл соус",
+  "Арахис, фисташки, курт и чечил к пиву":"Сыраға жер жаңғақ, пісте, құрт және шешіл",
+  "Печень в оболочке":"Қабықтағы бауыр",
+  "Пельмени в бульоне":"Сорпадағы пельмень", "Пельмени в красном бульоне":"Қызыл сорпадағы пельмень",
+  "Пельмени во фритюре":"Фритюрде қуырылған пельмень",
+  "Куырдак из конины":"Жылқы етінен қуырдақ", "Бешбармак из конины":"Жылқы етінен бесбармақ",
+  "Греческий":"Грек салаты", "Гарниры":"Гарнирлер", "Рис":"Күріш",
+  "Морс из каркаде":"Каркаде морсы",
+  "Арахис в глазури":"Глазурьдегі жер жаңғақ",
+  "Арахис «Караван орехов» солёный":"«Караван орехов» тұзды жер жаңғағы",
+  "Семечки «Джин» солёные":"«Джин» тұзды күнбағыс дәні",
+  "Семечки «Джин» полосатые":"«Джин» жолақты күнбағыс дәні",
+  "Кириешки «Сёмга с соусом»":"Кириешки «Албырт балық, соуспен»",
+  "Вкусы: икра, сыр":"Дәмдері: уылдырық, ірімшік",
+  "Вкусы: сметана и зелень, лосось, краб, сыр, шашлык":"Дәмдері: қаймақ пен көк, албырт балық, краб, ірімшік, шашлық",
+  "Вкусы: лобстер, сметана и зелень, краб, паприка, сметана и лук":"Дәмдері: лобстер, қаймақ пен көк, краб, паприка, қаймақ пен пияз",
+  "Вкусы: телятина с аджикой, холодец с хреном, чеснок":"Дәмдері: аджикамен бұзау еті, хренмен сірне, сарымсақ",
+  "Вкусы: шашлык, курица, ветчина и сыр, охотничьи колбаски, красная икра":"Дәмдері: шашлық, тауық, ветчина мен ірімшік, аңшы шұжықтары, қызыл уылдырық",
+  "Вкус: сметана и лук":"Дәмі: қаймақ пен пияз"
+};
+
+/* ---------- Английские названия: русская строка -> английская ---------- */
+var EN = {
+  /* разделы */
+  "Сеты":"Sets", "Шашлыки":"Skewers", "Первое":"Soups",
+  "Второе":"Main dishes", "Салаты":"Salads", "Хлеб":"Bread", "Соусы":"Sauces", "Хлеб и соусы":"Bread & sauces", "Закуски":"Snacks",
+  "Лимонады":"Lemonades", "Напитки":"Drinks", "Чай":"Tea",
+  "Пиво":"Beer", "Водка":"Vodka", "Виски":"Whisky", "Вино":"Wine",
+
+  /* плашка акции */
+  "🔥 Акция: баранина — 1000 ₸":"🔥 Special: lamb — 1000 ₸",
+
+  /* сеты */
+  "Сет 1 «Дастархан»":"Set 1 “Dastarkhan”",
+  "Сет 2 «На двоих»":"Set 2 “For Two”",
+  "Сет 3 «Той»":"Set 3 “Toi Feast”",
+  "Сет 4 «Утиная охота»":"Set 4 “Duck Hunt”",
+  "Сет 5 «Крылатый»":"Set 5 “Winged”",
+  "Сет 6 «Восточный»":"Set 6 “Oriental”",
+  "Сет 7 «Нежный»":"Set 7 “Tender”",
+  "10 Баранина + 5 Окорочка <span class='gift'>в подарок</span>":
+    "10 Lamb + 5 Chicken legs <span class='gift'>free</span>",
+  "5 Баранина + 2 Окорочка <span class='gift'>в подарок</span>":
+    "5 Lamb + 2 Chicken legs <span class='gift'>free</span>",
+  "20 Баранина + 5 Окорочка + 5 Крылышки + 5 Филе <span class='gift'>в подарок</span>":
+    "20 Lamb + 5 Chicken legs + 5 Wings + 5 Fillet <span class='gift'>free</span>",
+  "10 Утка + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Duck + 3 Chicken legs <span class='gift'>free</span>",
+  "10 Крылышки + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Wings + 3 Chicken legs <span class='gift'>free</span>",
+  "10 Люля + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Lyulya + 3 Chicken legs <span class='gift'>free</span>",
+  "10 Филе + 3 Окорочка <span class='gift'>в подарок</span>":
+    "10 Fillet + 3 Chicken legs <span class='gift'>free</span>",
+
+  /* шашлыки */
+  "Баранина":"Lamb", "Шампиньоны":"Mushrooms", "Крылышки":"Chicken wings",
+  "Филе":"Chicken fillet", "Шашлык «Наполеон» из баранины":"“Napoleon” lamb skewer", "Утка":"Duck",
+  "Люля":"Lyulya kebab", "Люля в оболочке":"Lyulya in casing", "Окорочка":"Chicken legs",
+  "Шашлык «Рулет» из говядины":"“Roll” beef skewer", "Ребрышки":"Ribs", "Стейк":"Steak",
+
+  /* первое */
+  "Шорпа из сайгака":"Saiga shorpa soup", "Шорпа из баранины":"Lamb shorpa soup",
+  "Лапша":"Noodle soup", "Лагман":"Lagman",
+  "Гуйру":"Guyru lagman", "Цомян":"Tsomyan noodles",
+
+  /* второе */
+  "Мясо по-тайски":"Thai-style meat", "Фри с мясом":"Fries with meat",
+  "Курица с грибами":"Chicken with mushrooms", "Куырдак из баранины":"Lamb kuyrdak",
+  "Куырдак из сайгака":"Saiga kuyrdak",
+  "Окорочка в кисло-сладком соусе с картофелем":"Chicken legs in sweet & sour sauce with potatoes",
+  "Тебян":"Tebyan",
+
+  /* салаты, хлеб, соусы */
+  "Оливье":"Olivier salad", "Крабовый":"Crab salad", "Свежий":"Fresh vegetable salad",
+  "Ачи-чук":"Achichuk salad", "Хлеб — корзина":"Bread basket",
+  "Соус белый":"White sauce", "Соус красный":"Red sauce",
+
+  /* закуски */
+  "Арахис":"Peanuts", "Фисташки":"Pistachios",
+  "Лейс большой":"Lay's, large", "Лейс маленький":"Lay's, small",
+  "Кириешки":"Kirieshki croutons", "Гризли":"Grizzly croutons",
+  "Курт":"Kurt dried cheese", "Чечил":"Chechil smoked cheese",
+
+  /* лимонады */
+  "Манго-маракуйя":"Mango & passion fruit", "Киви-лайм":"Kiwi & lime",
+  "Клубника":"Strawberry", "Мохито":"Mojito", "Арбуз":"Watermelon", "Малина":"Raspberry",
+
+  /* напитки и чай */
+  "Фанта":"Fanta", "Спрайт":"Sprite",
+  "Пепси":"Pepsi", "Алекс":"Alex water",
+  "Fusetea Персик":"Fusetea Peach",
+  "Fusetea Лимон":"Fusetea Lemon",
+  "Fusetea Лесные ягоды":"Fusetea Forest berries",
+  "Fusetea Манго и ромашка":"Fusetea Mango & chamomile",
+  "Fusetea Манго и ананас":"Fusetea Mango & pineapple",
+  "Fusetea Арбуз":"Fusetea Watermelon",
+  "Maxi Чай Зелёный с лимоном":"Maxi Чай Green, lemon",
+  "Maxi Чай Чёрный с персиком":"Maxi Чай Black, peach",
+  "Maxi Чай Чёрный с клубникой":"Maxi Чай Black, strawberry",
+  "Maxi Чай Чёрный с лесными ягодами":"Maxi Чай Black, forest berries",
+  "Maxi Чай Лайм и мята":"Maxi Чай Lime & mint",
+  "Молочный улун":"Milk oolong", "Ташкентский":"Tashkent tea",
+  "Чай малиновый":"Raspberry tea", "Чай клубничный":"Strawberry tea",
+
+  /* пиво, водка, вино */
+  "Миллер":"Miller", "Эфес":"Efes", "Бавария":"Bavaria", "Хайнекен":"Heineken",
+  "Холстен":"Holsten", "Прага, разливное":"Praga, draught", "Чимкентское, разливное":"Chimkentskoye, draught",
+  "Хортица":"Khortytsa", "Кызылжар":"Kyzylzhar", "Хаома":"Haoma",
+  "Алазанская Долина":"Alazani Valley, red", "Алазанская светлое":"Alazani Valley, white",
+
+  /* добавлено с Яндекса */
+  "Куриные и сырные закуски":"Chicken & cheese snack platter",
+  "Сырные шарики, сырные палочки, наггетсы, стрипсы, белый и красный соус":
+    "Cheese balls, cheese sticks, nuggets, strips, white and red sauce",
+  "Арахис, фисташки, курт и чечил к пиву":"Beer snacks: peanuts, pistachios, kurt & chechil",
+  "Печень в оболочке":"Liver in casing",
+  "Пельмени в бульоне":"Pelmeni in broth", "Пельмени в красном бульоне":"Pelmeni in red broth",
+  "Пельмени во фритюре":"Deep-fried pelmeni",
+  "Куырдак из конины":"Horse meat kuyrdak", "Бешбармак из конины":"Horse meat beshbarmak",
+  "Дин-Дин Цомян":"Ding-Ding Tsomyan",
+  "Греческий":"Greek salad", "Гарниры":"Sides", "Рис":"Rice", "Фри":"French fries",
+  "Чертополох":"Chertopolokh tomato & garlic dip",
+  "Кока-кола 0,5 л":"Coca-Cola 0.5 l", "Кока-кола 1 л":"Coca-Cola 1 l", "Кока-кола 2 л":"Coca-Cola 2 l",
+  "Морс из каркаде":"Hibiscus mors",
+  "Арахис в глазури":"Glazed peanuts",
+  "Арахис «Караван орехов» солёный":"Karavan Orekhov salted peanuts",
+  "Семечки «Джин» солёные":"Dzhin salted sunflower seeds",
+  "Семечки «Джин» полосатые":"Dzhin striped sunflower seeds",
+  "Grenki «Гарлики»":"Grenki “Garliki” croutons", "Grenki «Кириешки»":"Grenki “Kirieshki” croutons",
+  "Кириешки «Сёмга с соусом»":"Kirieshki “Salmon with sauce”",
+  "Вкусы: икра, сыр":"Flavours: caviar, cheese",
+  "Вкусы: сметана и зелень, лосось, краб, сыр, шашлык":"Flavours: sour cream & herbs, salmon, crab, cheese, shashlyk",
+  "Вкусы: лобстер, сметана и зелень, краб, паприка, сметана и лук":"Flavours: lobster, sour cream & herbs, crab, paprika, sour cream & onion",
+  "Вкусы: телятина с аджикой, холодец с хреном, чеснок":"Flavours: veal with adjika, aspic with horseradish, garlic",
+  "Вкусы: шашлык, курица, ветчина и сыр, охотничьи колбаски, красная икра":"Flavours: shashlyk, chicken, ham & cheese, hunter's sausages, red caviar",
+  "Вкус: сметана и лук":"Flavour: sour cream & onion"
+};
+
+/* ---------- Тексты интерфейса ---------- */
+var UI = {
+  ru:{
+    stop:"Временно нет", title:"Шашлык Рыба Пивко — Меню", sub:"Меню", table:"Столик", numSign:"№", cart:"Корзина",
+    order:"Заказать", yourOrder:"Ваш заказ", hall:"В зале", away:"С собой",
+    total:"Итого", send:"Отправить заказ в WhatsApp", clear:"Очистить корзину",
+    empty:"Корзина пуста", sum:"Сумма заказа",
+    service:"Обслуживание 10%", serviceShort:"Обслуживание", noService:"не начисляется",
+    awayOrder:"Заказ с собой", noTable:"Номер столика не указан",
+    foot:"Заказ / Тапсырыс — доставка и самовывоз",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Добавить", less:"Меньше", more:"Больше",
+    delivery:"Доставка", deliveryOrder:"Заказ на доставку",
+    skewers:"На шампурах", skRow:"Шампуры",
+    skWarn:"⚠️ Не разогревайте шашлык в микроволновке вместе с шампуром — металл в микроволновке искрит. Сначала снимите мясо с шампура.",
+    askTitle:"Шашлык на шампурах?", askYes:"На шампурах", askNo:"Без шампуров",
+    msgDelivery:"🛵 *ДОСТАВКА*",
+    msgAway:"🥡 *С СОБОЙ*", msgTable:"🪑 Столик: *№", msgNoTable:"🪑 Столик: не указан",
+    pcs:"шт", msgCount:"Позиций: ", msgSum:"Сумма заказа:", msgTotal:"💰 *ИТОГО:*"
+  },
+  kk:{
+    stop:"Уақытша жоқ", title:"Шашлык Рыба Пивко — Мәзір", sub:"Мәзір", table:"Үстел", numSign:"№", cart:"Себет",
+    order:"Тапсырыс беру", yourOrder:"Сіздің тапсырысыңыз", hall:"Залда", away:"Алып кету",
+    total:"Барлығы", send:"Тапсырысты WhatsApp-қа жіберу", clear:"Себетті тазалау",
+    empty:"Себет бос", sum:"Тапсырыс сомасы",
+    service:"Қызмет көрсету 10%", serviceShort:"Қызмет көрсету", noService:"есептелмейді",
+    awayOrder:"Алып кетуге тапсырыс", noTable:"Үстел нөмірі көрсетілмеген",
+    foot:"Тапсырыс — жеткізу және өзіңіз алып кету",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Қосу", less:"Азайту", more:"Көбейту",
+    delivery:"Жеткізу", deliveryOrder:"Жеткізуге тапсырыс",
+    skewers:"Істікпен (на шампурах)", skRow:"Істіктер",
+    skWarn:"⚠️ Шашлықты істігімен бірге микротолқынды пеште қыздырмаңыз — металл ұшқын шығарады. Алдымен етті істіктен шешіп алыңыз.",
+    askTitle:"Шашлық істікпен бе?", askYes:"Істікпен", askNo:"Істіксіз",
+    msgDelivery:"🛵 *ЖЕТКІЗУ*",
+    msgAway:"🥡 *АЛЫП КЕТУ*", msgTable:"🪑 Үстел: *№", msgNoTable:"🪑 Үстел: көрсетілмеген",
+    pcs:"дана", msgCount:"Жалпы саны: ", msgSum:"Тапсырыс сомасы:", msgTotal:"💰 *БАРЛЫҒЫ:*"
+  },
+  en:{
+    stop:"Not available", title:"Shashlyk Ryba Pivko — Menu", sub:"Menu", table:"Table", numSign:"#", cart:"Cart",
+    order:"Order", yourOrder:"Your order", hall:"Dine in", away:"Takeaway",
+    total:"Total", send:"Send order to WhatsApp", clear:"Clear cart",
+    empty:"Cart is empty", sum:"Order subtotal",
+    service:"Service 10%", serviceShort:"Service", noService:"not charged",
+    awayOrder:"Takeaway order", noTable:"Table number not set",
+    foot:"Orders — delivery and takeaway",
+    g:"g", kg:"kg", ml:"ml", l:"l", add:"Add", less:"Less", more:"More",
+    delivery:"Delivery", deliveryOrder:"Delivery order",
+    skewers:"On skewers", skRow:"Skewers",
+    skWarn:"⚠️ Do not reheat shashlyk in a microwave with the skewer in — metal sparks in a microwave. Take the meat off the skewer first.",
+    askTitle:"Shashlyk on skewers?", askYes:"On skewers", askNo:"Without skewers",
+    msgDelivery:"🛵 *DELIVERY*",
+    /* сообщение в WhatsApp из англоязычного меню уходит по-русски:
+       его читают на кухне. Поля ниже — на случай, если решим иначе. */
+    msgAway:"🥡 *TAKEAWAY*", msgTable:"🪑 Table: *No.", msgNoTable:"🪑 Table: not set",
+    pcs:"pcs", msgCount:"Items: ", msgSum:"Order subtotal:", msgTotal:"💰 *TOTAL:*"
+  }
+};
+
+/* ---------- Номер столика из URL ---------- */
+function getTable(){
+  var p = new URLSearchParams(location.search);
+  var keys = ["table","stol","t","стол","столик"];
+  for (var i=0;i<keys.length;i++){
+    var v = p.get(keys[i]);
+    if (v !== null && String(v).trim() !== "") return String(v).trim();
+  }
+  // поддержка вида /menu/12 и #12
+  var h = location.hash.replace("#","").trim();
+  if (/^\d+$/.test(h)) return h;
+  var seg = location.pathname.split("/").filter(Boolean).pop() || "";
+  if (/^\d+$/.test(seg)) return seg;
+  return "";
+}
+/* страница для Яндекс Еды: вместо столика — «Яндекс Доставка», номер из URL не берём */
+var TABLE = "yandex";
+var YANDEX_LABEL = "Доставка (Chocofood / Freedom Еда)";
+/* столик №7 — это не столик, а доставка: без обслуживания, с опцией «на шампурах» */
+var DELIVERY_TABLE = 7;
+var DELIVERY = /^\d+$/.test(TABLE) && parseInt(TABLE, 10) === DELIVERY_TABLE;
+document.getElementById("tableNum").textContent = DELIVERY ? "" : (TABLE || "—");
+document.getElementById("tableBadge").style.display = "none";
+
+/* ---------- Язык из URL ----------
+   kk — код казахского языка по ISO 639-1; kz и kaz принимаем как частую описку
+   (kz — это код страны, а не языка). По умолчанию русский. */
+var DICT = { kk:KK, en:EN };     // ru — исходные строки, словарь не нужен
+function normLang(v){
+  v = String(v||"").trim().toLowerCase();
+  if (v==="kk" || v==="kz" || v==="kaz" || v==="қаз" || v==="каз") return "kk";
+  if (v==="en" || v==="eng" || v==="англ") return "en";
+  return "ru";
+}
+function getLang(){
+  var p = new URLSearchParams(location.search);
+  return normLang(p.get("lang") || p.get("язык"));
+}
+var LANG = getLang();
+var T = UI[LANG];
+/* перевод названия: чего нет в словаре, остаётся по-русски (бренды и т.п.) */
+function tr(s){ var d = DICT[LANG]; return (d && d[s]) ? d[s] : s; }
+
+/* ---------- Деньги ---------- */
+var CUR     = "₸";   // на странице — шрифт свой, глиф рисуется
+var CUR_MSG = "тг";  // в сообщении WhatsApp — системный шрифт телефона может не знать ₸
+function nums(v){ return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g," "); }
+function money(v){ return nums(v) + " " + CUR; }      // страница
+function plain(v){ return nums(v) + " " + CUR_MSG; }  // сообщение
+
+/* ---------- Состояние ---------- */
+var cart = {};      // key -> qty
+var INDEX = {};     // key -> {n,ru,p,cat,sk}; sk — шампуров в одной порции
+
+/* ---------- Отрисовка меню ---------- */
+var menuEl = document.getElementById("menu");
+var navEl  = document.getElementById("navscroll");
+
+function renderMenu(){
+  var html = "", nav = "";
+  MENU.forEach(function(cat){
+    var title = tr(cat.title);
+    nav += '<a href="#'+cat.id+'">'+title+'</a>';
+    html += '<section id="'+cat.id+'"><h2>'+title+'</h2>';
+    if (cat.note) html += '<div class="note">'+tr(cat.note)+'</div>';
+    cat.items.forEach(function(it, i){
+      var key  = cat.id+"-"+i;
+      var name = tr(it.n);
+      // ru — всегда русское название: его отправляем на кухню
+      INDEX[key] = { n:name, ru:it.n, p:it.p, cat:title, sk: it.sk || (cat.skewer ? 1 : 0) };
+      var priceHtml = '<div class="price">'+money(it.p)+'</div>';
+      html +=
+        '<div class="item'+(cat.sets?" set":"")+(it.stop?" stop":"")+'" id="it-'+key+'">'+
+          (it.img ? '<div class="pic"><img src="'+it.img+'"'+(it.big ? ' data-full="'+it.big+'"' : '')+' width="84" height="64" alt="'+name+'" loading="lazy"></div>' : '')+
+          '<div class="info">'+
+            '<div class="name">'+name+(it.w || it.v ? ' <span class="wt">'+(it.w ? weight(it.w) : volume(it.v))+'</span>' : '')+'</div>'+
+            (it.d ? '<div class="desc">'+tr(it.d)+'</div>' : '')+
+            (it.img ? priceHtml : '')+
+          '</div>'+
+          (it.img ? '' : priceHtml)+
+          (it.stop ? '<div class="stoptag">'+T.stop+'</div>' : '<div class="ctrl">'+
+            '<button class="add" data-add="'+key+'" aria-label="'+T.add+'">+</button>'+
+            '<div class="stepper hidden" id="st-'+key+'">'+
+              '<button data-dec="'+key+'" aria-label="'+T.less+'">−</button>'+
+              '<span class="qty" id="q-'+key+'">0</span>'+
+              '<button data-inc="'+key+'" aria-label="'+T.more+'">+</button>'+
+            '</div>'+
+          '</div>')+
+        '</div>';
+    });
+    html += '</section>';
+  });
+  menuEl.innerHTML = html;
+  navEl.innerHTML = nav;
+  markRows();
+}
+
+/* разделитель рисуется слева от каждой категории, но в начале ряда
+   он висел бы в воздухе — помечаем первую категорию каждого ряда */
+function markRows(){
+  var a = navEl.children, top = null;
+  for (var i = 0; i < a.length; i++){
+    a[i].classList.remove("rowstart");
+    if (a[i].offsetTop !== top){ top = a[i].offsetTop; a[i].classList.add("rowstart"); }
+  }
+}
+
+/* высота липкой шапки -> отступ при переходе к разделу */
+var navBox = document.querySelector("nav");
+function syncNavHeight(){
+  document.documentElement.style.setProperty("--navh", navBox.offsetHeight + "px");
+}
+function syncNav(){ markRows(); syncNavHeight(); }
+syncNav();
+window.addEventListener("resize", syncNav);
+window.addEventListener("orientationchange", syncNav);
+
+/* ---------- Логика корзины ---------- */
+var bar      = document.getElementById("bar");
+var badge    = document.getElementById("badge");
+var barSum   = document.getElementById("barSum");
+var sheet    = document.getElementById("sheet");
+var overlay  = document.getElementById("overlay");
+var cartlist = document.getElementById("cartlist");
+var sheetSum = document.getElementById("sheetSum");
+
+var SERVICE = 0.10;            // обслуживание, 10% от суммы заказа
+var takeaway = true;           // Яндекс — всегда навынос       // «с собой» и доставка — обслуживание не начисляется
+var SKEWER_PRICE = 50;         // доплата за шампур (доставка и «с собой»), за каждый шашлык
+var skewers = false;           // гость выбрал «на шампурах»
+
+function totals(){
+  var count=0, sum=0, sk=0;
+  for (var k in cart){ count += cart[k]; sum += cart[k]*INDEX[k].p; sk += cart[k]*INDEX[k].sk; }
+  if (!takeaway) sk = 0;                   // шампуры — только доставка и «с собой»
+  if (sk === 0) skewers = false;           // шашлык убрали — опция сбрасывается
+  var service = takeaway ? 0 : Math.round(sum * SERVICE);
+  var skSum = skewers ? sk * SKEWER_PRICE : 0;
+  return { count:count, sum:sum, service:service, sk:sk, skSum:skSum,
+           grand:sum + service + skSum };
+}
+
+function renderItem(key){
+  var q = cart[key] || 0;
+  var row = document.getElementById("it-"+key);
+  var st  = document.getElementById("st-"+key);
+  var add = row.querySelector(".add");
+  document.getElementById("q-"+key).textContent = q;
+  if (q > 0){ st.classList.remove("hidden"); add.classList.add("hidden");  row.classList.add("active"); }
+  else      { st.classList.add("hidden");    add.classList.remove("hidden"); row.classList.remove("active"); }
+}
+
+function renderBar(){
+  var t = totals();
+  badge.textContent = t.count;
+  barSum.textContent = money(t.grand);
+  if (t.count > 0) bar.classList.add("show");
+  else { bar.classList.remove("show"); closeSheet(); }
+}
+
+function renderSheet(){
+  var out = "", t = totals();
+  for (var k in cart){
+    var it = INDEX[k];
+    out += '<div class="crow">'+
+             '<div class="cn">'+it.n+'<small>'+cart[k]+' × '+money(it.p)+'</small></div>'+
+             '<div class="cs">'+money(cart[k]*it.p)+'</div>'+
+           '</div>';
+  }
+  if (t.count > 0){
+    out += '<div class="crow calc"><div class="cn">'+T.sum+'</div>'+
+           '<div class="cs">'+money(t.sum)+'</div></div>';
+    out += takeaway
+      ? '<div class="crow calc"><div class="cn">'+T.serviceShort+'</div>'+
+        '<div class="cs">'+T.noService+'</div></div>'
+      : '<div class="crow calc"><div class="cn">'+T.service+'</div>'+
+        '<div class="cs">'+money(t.service)+'</div></div>';
+    if (t.skSum > 0)
+      out += '<div class="crow calc"><div class="cn">'+T.skRow+
+             '<small>'+t.sk+' × '+money(SKEWER_PRICE)+'</small></div>'+
+             '<div class="cs">'+money(t.skSum)+'</div></div>';
+  }
+  /* опция «на шампурах»: доставка или «с собой» + в корзине есть шашлык */
+  var skBtn = document.getElementById("skBtn");
+  skBtn.classList.toggle("hidden", t.sk === 0);
+  skBtn.classList.toggle("on", skewers);
+  skBtn.setAttribute("aria-pressed", skewers ? "true" : "false");
+  document.getElementById("skText").textContent  = "🍢 " + T.skewers;
+  document.getElementById("skCalc").textContent  = t.sk + " " + T.pcs + " × " + money(SKEWER_PRICE);
+  document.getElementById("skPrice").textContent = "+" + money(t.sk * SKEWER_PRICE);
+  var skWarn = document.getElementById("skWarn");
+  skWarn.textContent = T.skWarn;
+  skWarn.classList.toggle("hidden", !skewers);
+  cartlist.innerHTML = out || '<div class="meta">'+T.empty+'</div>';
+  sheetSum.textContent = money(t.grand);
+  document.getElementById("sheetMeta").textContent =
+    DELIVERY ? T.deliveryOrder :
+    takeaway ? T.awayOrder
+             : YANDEX_LABEL;
+}
+
+function change(key, delta){
+  var q = (cart[key] || 0) + delta;
+  if (q <= 0) delete cart[key]; else cart[key] = q;
+  renderItem(key);
+  renderBar();
+  if (sheet.classList.contains("show")) renderSheet();
+}
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.add) change(b.dataset.add, 1);
+  else if (b.dataset.inc) change(b.dataset.inc, 1);
+  else if (b.dataset.dec) change(b.dataset.dec, -1);
+});
+
+/* ---------- Шторка ---------- */
+function openSheet(){ renderSheet(); sheet.classList.add("show"); overlay.classList.add("show"); }
+function closeSheet(){ sheet.classList.remove("show"); overlay.classList.remove("show"); }
+document.getElementById("cartBtn").onclick = function(){
+  sheet.classList.contains("show") ? closeSheet() : openSheet();
+};
+overlay.onclick = closeSheet;
+
+document.getElementById("mode").addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (!b) return;
+  takeaway = (b.dataset.mode === "away");
+  Array.prototype.forEach.call(this.children, function(x){
+    x.classList.toggle("on", x === b);
+  });
+  renderBar();
+  renderSheet();
+});
+document.getElementById("skBtn").onclick = function(){
+  skewers = !skewers;
+  renderBar();
+  renderSheet();
+};
+document.getElementById("mode").classList.add("hidden");
+document.getElementById("clearBtn").onclick = function(){
+  var keys = Object.keys(cart);
+  cart = {};
+  keys.forEach(renderItem);
+  renderBar();
+  renderSheet();
+};
+
+/* ---------- Отправка в WhatsApp ---------- */
+/* Кнопка «Заказать»: если заказ уносят/везут и в нём есть шашлык, а про шампуры
+   гость ещё не сказал «да» — сначала спрашиваем всплывашкой, потом отправляем. */
+var askEl = document.getElementById("ask");
+function closeAsk(){ askEl.classList.remove("show"); }
+function order(){
+  var t = totals();
+  if (t.count === 0) return;
+  if (t.sk > 0 && !skewers){
+    document.getElementById("askTitle").textContent = T.askTitle;
+    document.getElementById("askCalc").innerHTML =
+      t.sk + " " + T.pcs + " × " + money(SKEWER_PRICE) + " = <b>+" + money(t.sk * SKEWER_PRICE) + "</b>";
+    document.getElementById("askWarn").textContent = T.skWarn;
+    document.getElementById("askYes").textContent  = T.askYes + " · +" + money(t.sk * SKEWER_PRICE);
+    document.getElementById("askNo").textContent   = T.askNo;
+    askEl.classList.add("show");
+    return;
+  }
+  sendOrder();
+}
+document.getElementById("askYes").onclick = function(){
+  skewers = true;
+  closeAsk(); renderBar(); renderSheet();
+  sendOrder();
+};
+document.getElementById("askNo").onclick = function(){ closeAsk(); sendOrder(); };
+askEl.addEventListener("click", function(e){ if (e.target === askEl) closeAsk(); });  // мимо окна — передумал
+
+function sendOrder(){
+  var t = totals();
+  if (t.count === 0) return;
+
+  /* английское меню — для гостя, а заказ читают на кухне: шлём по-русски */
+  var M  = (LANG === "en") ? UI.ru : T;
+  var ru = (LANG === "en");
+
+  var lines = [];
+  lines.push("Сәлеметсіз бе!");
+  lines.push("");
+  lines.push(DELIVERY ? M.msgDelivery : takeaway
+    ? M.msgAway
+    : ("🛵 *" + YANDEX_LABEL + "*"));
+  /* всегда по-русски и заглавными: это читает кухня */
+  if (t.skSum > 0) lines.push("🍢 *НА ШАМПУРАХ*");
+  lines.push("");
+  var i = 1;
+  for (var k in cart){
+    var it = INDEX[k];
+    var num = i + ") ";
+    var pad = new Array(num.length + 3).join(" ");   // отступ под номером позиции + 2 пробела
+    lines.push(num + (ru ? it.ru : it.n) + " (" + cart[k] + " " + M.pcs + ")");
+    lines.push(cart[k] > 1
+      ? pad + plain(it.p) + " × " + cart[k] + " = " + plain(cart[k]*it.p)
+      : pad + plain(it.p));                          // одна штука — цену дважды не пишем
+    i++;
+  }
+  lines.push("");
+  lines.push(M.msgCount + t.count);
+  lines.push(M.msgSum);
+  lines.push("  " + plain(t.sum));
+  if (!takeaway){
+    lines.push("");
+    lines.push(M.service + ":");
+    lines.push("  " + plain(t.service));
+  }
+  if (t.skSum > 0){
+    lines.push("");
+    lines.push("НА ШАМПУРАХ (" + t.sk + " × " + plain(SKEWER_PRICE) + "):");
+    lines.push("  " + plain(t.skSum));
+  }
+  lines.push("");
+  lines.push(M.msgTotal);
+  lines.push("  *" + plain(t.grand) + "*");
+  lines.push("");
+  lines.push("Рақмет!");
+
+  var url = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
+  window.open(url, "_blank");
+}
+document.getElementById("orderBtn").onclick  = order;
+document.getElementById("orderBtn2").onclick = order;
+
+/* ---------- Переключение языка ---------- */
+function applyLang(l){
+  LANG = normLang(l);
+  T = UI[LANG];
+
+  document.documentElement.lang = LANG;
+  document.title = T.title + " (Chocofood, Freedom Еда)";
+  document.getElementById("subTitle").textContent     = T.sub;
+  document.getElementById("tableWord").textContent    =
+    DELIVERY ? ("🛵 " + T.delivery) : (T.table + " " + T.numSign);
+  document.getElementById("footText").textContent     = T.foot;
+  document.getElementById("barOrderText").textContent = T.order;
+  document.getElementById("sheetTitle").textContent   = T.yourOrder;
+  document.getElementById("sendText").textContent     = T.send;
+  document.getElementById("totalWord").textContent    = T.total;
+  document.getElementById("clearBtn").textContent     = T.clear;
+  document.getElementById("cartBtn").setAttribute("aria-label", T.cart);
+  Array.prototype.forEach.call(document.getElementById("mode").children, function(b){
+    b.textContent = (b.dataset.mode === "away") ? T.away : T.hall;
+  });
+  Array.prototype.forEach.call(document.getElementById("lang").children, function(b){
+    b.classList.toggle("on", b.dataset.lang === LANG);
+  });
+
+  /* меню перерисовываем, корзина при этом цела: ключи от языка не зависят */
+  renderMenu();
+  syncNavHeight();
+  Object.keys(cart).forEach(renderItem);
+  renderBar();
+  renderSheet();
+
+  /* адрес держим в курсе: русский — без параметра, остальные — ?lang=kk|en */
+  try {
+    var q = new URLSearchParams(location.search);
+    q.delete("язык");
+    if (LANG === "ru") q.delete("lang"); else q.set("lang", LANG);
+    var qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?"+qs : "") + location.hash);
+  } catch (e) {}
+}
+
+document.getElementById("lang").addEventListener("click", function(e){
+  var b = e.target.closest("button");
+  if (b && b.dataset.lang !== LANG) applyLang(b.dataset.lang);
+});
+
+applyLang(LANG);
+})();
+
+/* ---------- Фото на весь экран ---------- */
+(function(){
+  var lb = document.getElementById("lb"), img = document.getElementById("lbImg");
+  var thumb = null, timer = null;
+  // трансформация, которая ставит большое фото поверх миниатюры
+  function fromThumb(){
+    var t = thumb.getBoundingClientRect(), r = img.getBoundingClientRect();
+    if (!r.width) return "";
+    var s = Math.max(t.width / r.width, t.height / r.height);
+    var dx = (t.left + t.width/2) - (r.left + r.width/2);
+    var dy = (t.top + t.height/2) - (r.top + r.height/2);
+    return "translate("+dx+"px,"+dy+"px) scale("+s+")";
+  }
+  function open(th){
+    clearTimeout(timer);
+    thumb = th;
+    img.alt = th.alt;
+    img.style.transition = "none";
+    img.style.opacity = "0";
+    img.onload = function(){
+      img.style.transform = fromThumb();
+      img.getBoundingClientRect();                 // зафиксировать начальное положение
+      img.style.transition = "";
+      img.style.transform = "";
+      img.style.opacity = "1";
+    };
+    img.src = th.dataset.full || th.src;
+    lb.classList.add("show");
+    lb.setAttribute("aria-hidden", "false");
+    if (img.complete && img.naturalWidth) img.onload();
+  }
+  function close(){
+    if (!lb.classList.contains("show")) return;
+    if (thumb) img.style.transform = fromThumb();
+    img.style.opacity = "0";
+    lb.classList.remove("show");
+    lb.setAttribute("aria-hidden", "true");
+    timer = setTimeout(function(){ img.removeAttribute("src"); img.style.transform = ""; }, 350);
+  }
+  document.addEventListener("click", function(e){
+    var th = e.target.closest(".pic img");
+    if (th) open(th);
+  });
+  lb.addEventListener("click", function(e){ if (e.target !== img) close(); });   // мимо фото или ✕
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") close(); });
+})();
+</script>
+</body>
+</html>

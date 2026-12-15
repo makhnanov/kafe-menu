@@ -1182,6 +1182,7 @@ function sendOrder(){
   lines.push("Рақмет!");
 
   var url = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(lines.join("\n"));
+  if (window.kafeStat) kafeStat("order", {text: lines.join("\n"), total: t.grand});
   window.open(url, "_blank");
 }
 document.getElementById("orderBtn").onclick  = order;
@@ -1283,5 +1284,6 @@ applyLang(LANG);
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") close(); });
 })();
 </script>
+<script src="stats.js" defer></script>
 </body>
 </html>

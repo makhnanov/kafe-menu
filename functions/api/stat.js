@@ -86,7 +86,8 @@ export async function onRequestPost({ request, env }) {
   if (raw.length > 16000) return new Response("too large", { status: 413, headers: h });
   let d;
   try { d = JSON.parse(raw); } catch { return new Response("bad json", { status: 400, headers: h }); }
-  if (d.type !== "visit" && d.type !== "order") return new Response("bad type", { status: 400, headers: h });
+  if (d.type === "visit") return new Response("ok", { headers: h });   // заходы не шлём: старые stats.js в кэше браузеров
+  if (d.type !== "order") return new Response("bad type", { status: 400, headers: h });
 
   const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
     method: "POST",

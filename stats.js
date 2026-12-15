@@ -1,4 +1,4 @@
-/* Статистика: заход на страницу и нажатие «Отправить заказ».
+/* Статистика: нажатие «Отправить заказ» (уход в WhatsApp).
    Шлёт данные в ручку на Cloudflare (functions/api/stat.js), она — в Telegram.
    Подключается и на GitHub Pages, и на Cloudflare Pages: адрес ручки абсолютный.
    Тип text/plain + sendBeacon — без CORS-предзапроса и не теряется при уходе со страницы. */
@@ -66,7 +66,5 @@
 
   window.kafeStat = send;
 
-  /* заход — после загрузки, когда язык и столик уже определены */
-  if (document.readyState === "complete") send("visit");
-  else window.addEventListener("load", function(){ send("visit"); });
+  /* заходы не шлём — только заказ (kafeStat("order") из sendOrder) */
 })();

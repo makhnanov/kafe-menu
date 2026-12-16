@@ -539,6 +539,25 @@ var MENU = [
   ]}
 ];
 
+/* ---------- Цены из админки (admin.html → /api/prices → Cloudflare KV) ----------
+   Там хранятся только изменённые цены: {"<id категории>/<название>": цена}.
+   Сначала берём копию, запомненную в браузере (страница не мигает старыми ценами),
+   после первой отрисовки спрашиваем свежие. Нет сети — остаются цены отсюда. */
+/* на Cloudflare и локально — своя ручка, с GitHub Pages — боевая на Cloudflare */
+var PRICES_URL = /github\.io$/.test(location.hostname)
+  ? "https://shashlik-fish-beer.pages.dev/api/prices" : "/api/prices";
+var BASE_P = {};
+MENU.forEach(function(cat){ cat.items.forEach(function(it){ BASE_P[cat.id+"/"+it.n] = it.p; }); });
+function applyPrices(map){
+  var changed = false;
+  MENU.forEach(function(cat){ cat.items.forEach(function(it){
+    var k = cat.id+"/"+it.n, p = (map && typeof map[k] === "number") ? map[k] : BASE_P[k];
+    if (it.p !== p){ it.p = p; changed = true; }
+  }); });
+  return changed;
+}
+try { applyPrices(JSON.parse(localStorage.getItem("kafe_prices") || "{}")); } catch(e){}
+
 /* ---------- Фото с Яндекса: ph -> миниатюра и оригинал ---------- */
 MENU.forEach(function(cat){ cat.items.forEach(function(it){
   if (it.ph){ it.img = "img/ya/t/" + it.ph + ".jpg"; it.big = "img/ya/" + it.ph + ".jpg"; }
@@ -1235,6 +1254,13 @@ document.getElementById("lang").addEventListener("click", function(e){
 });
 
 applyLang(LANG);
+
+/* свежие цены: если отличаются от отрисованных — перерисовать (корзина цела) */
+if (window.fetch) fetch(PRICES_URL).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+  if (!d || !d.prices) return;
+  try { localStorage.setItem("kafe_prices", JSON.stringify(d.prices)); } catch(e){}
+  if (applyPrices(d.prices)) applyLang(LANG);
+}).catch(function(){});
 })();
 
 /* ---------- Фото на весь экран ---------- */

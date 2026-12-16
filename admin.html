@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0906">
+<title>Цены — админка</title>
+<!-- Правка цен основного меню (index.html). Меню читается прямо из index.html,
+     изменённые цены хранятся в Cloudflare KV через /api/prices (functions/api/prices.js).
+     yandex.html и chocofood.html не затрагиваются: у них свои цены. -->
+<style>
+  :root{
+    --bg:#0b0906; --card:#1a1510; --card2:#221a11; --line:#3a2c17;
+    --gold:#f5b942; --gold2:#ffd87a; --gold-deep:#c8881c;
+    --text:#f3e9d8; --muted:#a2947c; --ok:#2fb568; --bad:#e5534b;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:0 0 calc(90px + var(--safe-b));
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px}
+  h1{font-size:20px;margin:20px 0 4px;color:var(--gold2)}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  input{
+    font:inherit;color:var(--text);background:var(--card2);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;
+  }
+  input:focus{border-color:var(--gold-deep)}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px}
+  .btn{background:linear-gradient(180deg,var(--gold2),var(--gold-deep));color:#1a1206;font-weight:700;padding:11px 18px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:9px 14px}
+
+  #login{margin-top:40px;display:flex;flex-direction:column;gap:10px}
+  #login .err{color:var(--bad);font-size:13.5px;min-height:18px}
+
+  .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:8px;border-bottom:1px solid var(--line)}
+  .tools input{flex:1;min-width:0}
+
+  section{margin-top:18px}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin:0 0 6px}
+  .row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card);border:1px solid transparent;border-radius:10px;margin-bottom:5px}
+  .row .n{flex:1;min-width:0}
+  .row .base{display:block;color:var(--muted);font-size:12px}
+  .row input{width:96px;text-align:right;padding:8px 10px}
+  .row .reset{width:30px;height:30px;background:transparent;color:var(--muted);font-size:15px;visibility:hidden}
+  .row.over{border-color:var(--gold-deep)}            /* цена отличается от сайта */
+  .row.over .reset{visibility:visible}
+  .row.dirty{background:var(--card2)}
+  .row.dirty input{border-color:var(--gold);color:var(--gold2)}
+  .row.bad input{border-color:var(--bad)}
+
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:6;background:#120e08;border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + var(--safe-b));
+  }
+  .bar .wrap{display:flex;align-items:center;gap:10px}
+  .bar .st{flex:1;font-size:13.5px;color:var(--muted)}
+  .bar .st.ok{color:var(--ok)} .bar .st.err{color:var(--bad)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Цены основного меню</h1>
+  <p class="hint">Подсвеченные рамкой — цены, изменённые здесь (под названием — цена в коде сайта).
+    Гости увидят новые цены в течение пары минут.</p>
+
+  <form id="login" hidden>
+    <input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" required>
+    <button class="btn" type="submit">Войти</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+
+  <div id="editor" hidden>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Найти позицию…">
+      <button class="ghost" id="logout" type="button">Выйти</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="wrap">
+    <div class="st" id="status"></div>
+    <button class="btn" id="save" disabled>Сохранить</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* на Cloudflare и локально — своя ручка, с GitHub Pages — боевая на Cloudflare */
+var API = /github\.io$/.test(location.hostname)
+  ? "https://shashlik-fish-beer.pages.dev/api/prices" : "/api/prices";
+var $ = function(id){ return document.getElementById(id); };
+
+var pass = "";
+try { pass = localStorage.getItem("kafe_admin") || ""; } catch(e){}
+
+var MENU = [];      // из index.html
+var BASE = {};      // ключ -> цена в коде сайта
+var SAVED = {};     // ключ -> цена, сохранённая в KV
+var rows = {};      // ключ -> {row, input}
+
+function nums(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g," "); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function status(text, cls){ var s = $("status"); s.textContent = text; s.className = "st" + (cls ? " "+cls : ""); }
+
+function api(method, body){
+  return fetch(API + (method === "GET" ? "?fresh=1" : ""), {
+    method: method, cache: "no-store",
+    headers: method === "GET" ? {} : { "Content-Type":"application/json", "Authorization":"Bearer " + pass },
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (!r.ok) { var e = new Error(d.error || ("ошибка " + r.status)); e.status = r.status; throw e; }
+      return d;
+    });
+  });
+}
+
+/* меню — тот же MENU, что в index.html (так же его читает make-chocofood.js) */
+function loadMenu(){
+  return fetch("index.html", {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(h){
+    var a = h.indexOf("var MENU = ["), b = h.indexOf("\n];", a);
+    if (a < 0 || b < 0) throw new Error("не нашёл MENU в index.html");
+    return new Function("return " + h.slice(a + "var MENU = ".length, b + 2))();
+  });
+}
+
+/* ---------- Вход ---------- */
+function showLogin(msg){
+  $("editor").hidden = true; $("bar").hidden = true; $("login").hidden = false;
+  $("loginErr").textContent = msg || "";
+  $("pw").focus();
+}
+$("login").onsubmit = function(e){
+  e.preventDefault();
+  pass = $("pw").value;
+  $("loginErr").textContent = "Проверяю…";
+  api("PUT", {check:true}).then(function(){
+    try { localStorage.setItem("kafe_admin", pass); } catch(e){}
+    $("pw").value = "";
+    start();
+  }).catch(function(err){ showLogin(err.status === 401 ? "Неверный пароль" : err.message); });
+};
+$("logout").onclick = function(){
+  if (dirtyCount() && !confirm("Есть несохранённые изменения. Всё равно выйти?")) return;
+  try { localStorage.removeItem("kafe_admin"); } catch(e){}
+  pass = ""; showLogin();
+};
+
+/* ---------- Список ---------- */
+function start(){
+  $("login").hidden = true;
+  status("Загружаю…");
+  Promise.all([loadMenu(), api("GET")]).then(function(res){
+    MENU = res[0]; SAVED = (res[1] && res[1].prices) || {};
+    render();
+    $("editor").hidden = false; $("bar").hidden = false;
+    update();
+    if (res[1] && res[1].updated) status("Последнее сохранение: " + new Date(res[1].updated).toLocaleString("ru-RU"));
+  }).catch(function(err){
+    $("bar").hidden = false; status("Не загрузилось: " + err.message, "err");
+  });
+}
+
+function render(){
+  var html = ""; BASE = {}; rows = {};
+  MENU.forEach(function(cat){
+    html += '<section data-cat="'+esc(cat.id)+'"><h2>'+esc(cat.title)+'</h2>';
+    cat.items.forEach(function(it){
+      var k = cat.id + "/" + it.n;
+      BASE[k] = it.p;
+      var cur = SAVED[k] !== undefined ? SAVED[k] : it.p;
+      html += '<div class="row" data-k="'+esc(k)+'">'+
+        '<div class="n">'+esc(it.n)+'<span class="base">на сайте: '+nums(it.p)+' ₸</span></div>'+
+        '<input type="text" inputmode="numeric" value="'+cur+'" aria-label="Цена: '+esc(it.n)+'">'+
+        '<button class="reset" type="button" title="Вернуть цену сайта">↺</button>'+
+      '</div>';
+    });
+    html += '</section>';
+  });
+  $("list").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll(".row"), function(row){
+    rows[row.dataset.k] = { row: row, input: row.querySelector("input") };
+  });
+}
+
+function value(k){
+  var v = rows[k].input.value.replace(/\s/g, "");
+  return /^\d{1,8}$/.test(v) ? parseInt(v, 10) : NaN;
+}
+function savedPrice(k){ return SAVED[k] !== undefined ? SAVED[k] : BASE[k]; }
+function dirtyCount(){ return Object.keys(rows).filter(function(k){ return value(k) !== savedPrice(k); }).length; }
+
+function update(){
+  var dirty = 0, bad = 0;
+  Object.keys(rows).forEach(function(k){
+    var v = value(k), r = rows[k].row;
+    r.classList.toggle("bad", isNaN(v));
+    r.classList.toggle("over", !isNaN(v) && v !== BASE[k]);
+    r.classList.toggle("dirty", v !== savedPrice(k));
+    if (isNaN(v)) bad++; else if (v !== savedPrice(k)) dirty++;
+  });
+  $("save").disabled = !dirty || bad > 0;
+  if (bad) status("Цена должна быть целым числом", "err");
+  else if (dirty) status("Не сохранено: " + dirty);
+  return dirty;
+}
+
+$("list").addEventListener("input", update);
+$("list").addEventListener("click", function(e){
+  var b = e.target.closest(".reset"); if (!b) return;
+  var k = b.parentNode.dataset.k;
+  rows[k].input.value = BASE[k]; update();
+});
+
+/* поиск по названию */
+$("q").addEventListener("input", function(){
+  var q = this.value.trim().toLowerCase();
+  Array.prototype.forEach.call(document.querySelectorAll("section"), function(sec){
+    var any = false;
+    Array.prototype.forEach.call(sec.querySelectorAll(".row"), function(r){
+      var show = !q || r.dataset.k.slice(r.dataset.k.indexOf("/")+1).toLowerCase().indexOf(q) >= 0;
+      r.hidden = !show; if (show) any = true;
+    });
+    sec.hidden = !any;
+  });
+});
+
+/* ---------- Сохранение: в KV уходят только цены, отличные от сайта ---------- */
+$("save").onclick = function(){
+  var prices = {};
+  Object.keys(rows).forEach(function(k){ var v = value(k); if (v !== BASE[k]) prices[k] = v; });
+  $("save").disabled = true; status("Сохраняю…");
+  api("PUT", {prices: prices}).then(function(d){
+    SAVED = d.prices; update();
+    status("Сохранено в " + new Date(d.updated).toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), "ok");
+  }).catch(function(err){
+    if (err.status === 401) { try { localStorage.removeItem("kafe_admin"); } catch(e){} showLogin("Пароль сменился — войди заново"); return; }
+    update(); status("Не сохранилось: " + err.message, "err");
+  });
+};
+
+window.addEventListener("beforeunload", function(e){
+  if (!$("editor").hidden && dirtyCount()) { e.preventDefault(); e.returnValue = ""; }
+});
+
+if (pass) api("PUT", {check:true}).then(start).catch(function(err){
+  if (err.status === 401) { try { localStorage.removeItem("kafe_admin"); } catch(e){} showLogin(); }
+  else { start(); }
+}); else showLogin();
+})();
+</script>
+</body>
+</html>

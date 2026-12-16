@@ -1,0 +1,11 @@
+# Настройки проекта Cloudflare Pages для ./deploy-cloudflare.sh.
+# Секреты (TG_BOT_TOKEN, TG_USER, ADMIN_PASSWORD) сюда не пишутся:
+# они в Cloudflare, заливаются из .env командой ./deploy-cloudflare.sh --secrets
+name = "shashlik-fish-beer"
+pages_build_output_dir = ".cf-dist"
+compatibility_date = "2026-12-01"
+
+# Хранилище изменённых цен (functions/api/prices.js, админка admin.html)
+[[kv_namespaces]]
+binding = "PRICES"
+id = "23e539563d8b4afa845dbf62b5f152b0"

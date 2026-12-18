@@ -165,6 +165,16 @@
   }
   .pic img{cursor:zoom-in}
 
+  /* ---------- Заглушка «изображения пока нет» (noph) ---------- */
+  .pic.nophoto{
+    width:84px;height:64px;border-radius:7px;
+    border:1px dashed rgba(245,185,66,.35);background:rgba(245,185,66,.05);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:rgba(245,185,66,.6);text-align:center;
+  }
+  .pic.nophoto svg{width:46px;height:auto}
+  .pic.nophoto span{font-size:8px;line-height:1.1;font-weight:700;color:var(--muted);padding:0 3px}
+
   /* ---------- Фото на весь экран ----------
      открывается из миниатюры (FLIP-анимация), закрывается кликом мимо фото, ✕ или Esc */
   .lb{
@@ -432,9 +442,9 @@ var MENU = [
     { n:"Сет 2 «На двоих»",  d:"5 Баранина + 2 Окорочка <span class='gift'>в подарок</span>",                     p:5000,  ph:"set2", sk:7, parts:{"Баранина":5,"Окорочка":2} },
     { n:"Сет 3 «Той»",  d:"20 Баранина + 5 Окорочка + 5 Крылышки + 5 Филе <span class='gift'>в подарок</span>", p:20000, ph:"set3", sk:35, parts:{"Баранина":20,"Окорочка":5,"Крылышки":5,"Филе":5} },
     { n:"Сет 4 «Утиная охота»",  d:"10 Утка + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  ph:"set4", sk:13, parts:{"Утка":10,"Окорочка":3} },
-    { n:"Сет 5 «Крылатый»",  d:"10 Крылышки + 3 Окорочка <span class='gift'>в подарок</span>",                    p:6000,  img:"img/set5.jpg", sk:13, parts:{"Крылышки":10,"Окорочка":3} },
+    { n:"Сет 5 «Крылатый»",  d:"10 Крылышки + 3 Окорочка <span class='gift'>в подарок</span>",                    p:6000,  noph:1, sk:13, parts:{"Крылышки":10,"Окорочка":3} },
     { n:"Сет 6 «Восточный»",  d:"10 Люля + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  ph:"set6", sk:13, parts:{"Люля":10,"Окорочка":3} },
-    { n:"Сет 7 «Нежный»",  d:"10 Филе + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  img:"img/set7.jpg", sk:13, parts:{"Филе":10,"Окорочка":3} },
+    { n:"Сет 7 «Нежный»",  d:"10 Филе + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  noph:1, sk:13, parts:{"Филе":10,"Окорочка":3} },
     { n:"Куриные и сырные закуски", d:"Сырные шарики, сырные палочки, наггетсы, стрипсы, белый и красный соус", w:580, p:3800, ph:"zakuski-set" },
     { n:"Арахис, фисташки, курт и чечил к пиву", w:400, p:3500, ph:"k-pivu" }
   ]},
@@ -456,11 +466,11 @@ var MENU = [
     { n:"Курица с грибами", w:350, p:1900, ph:"kurica-griby" }, { n:"Куырдак из баранины", w:400, p:3500, ph:"kuyrdak-baranina" },
     { n:"Куырдак из сайгака", w:400, p:2500, ph:"kuyrdak-saigak" },
     { n:"Куырдак из конины", w:400, p:3500, ph:"kuyrdak-konina" },
-    { n:"Окорочка в кисло-сладком соусе с картофелем", w:450, p:1690 },
+    { n:"Окорочка в кисло-сладком соусе с картофелем", w:450, p:1690, noph:1 },
     { n:"Тебян", w:400, p:3500, ph:"tebyan" },
     { n:"Гуйру", w:450, p:1600, ph:"guiru" }, { n:"Цомян", w:450, p:1600, ph:"tsomyan" },
     { n:"Дин-Дин Цомян", w:300, p:1700, ph:"din-din" },
-    { n:"Пельмени во фритюре", w:200, p:1500 },
+    { n:"Пельмени во фритюре", w:200, p:1500, noph:1 },
     { n:"Бешбармак из конины", w:1000, p:18000, ph:"beshbarmak" }
   ]},
   { id:"salaty", title:"Салаты", items:[
@@ -481,7 +491,7 @@ var MENU = [
   { id:"limonady", title:"Лимонады", items:[
     { n:"Манго-маракуйя", v:1000, p:1200, ph:"lim-mango" }, { n:"Киви-лайм", v:1000, p:1200, ph:"lim-kivi" },
     { n:"Клубника", v:1000, p:1200, ph:"lim-klubnika" }, { n:"Мохито", v:1000, p:1200, ph:"lim-mohito" },
-    { n:"Арбуз", p:1200 }, { n:"Малина", v:1000, p:1200, ph:"lim-malina" }
+    { n:"Малина", v:1000, p:1200, ph:"lim-malina" }
   ]},
   { id:"napitki", title:"Напитки", items:[
     { n:"Кока-кола 0,5 л", p:600, ph:"coca-05" },
@@ -492,10 +502,9 @@ var MENU = [
     { n:"Морс из каркаде", v:500, p:720, ph:"mors-karkade" },
     { n:"Fusetea Персик", v:1000, p:800, ph:"fuse-persik" },
     { n:"Fusetea Лимон", v:1000, p:800, ph:"fuse-limon" },
-    { n:"Fusetea Лесные ягоды", p:800 },
+    { n:"Fusetea Лесные ягоды", p:800, noph:1 },
     { n:"Fusetea Манго и ромашка", v:1000, p:800, ph:"fuse-mango-romashka" },
     { n:"Fusetea Манго и ананас", v:1000, p:800, ph:"fuse-mango-ananas" },
-    { n:"Fusetea Арбуз", v:1000, p:800, ph:"fuse-arbuz" },
     { n:"Maxi Чай Зелёный с лимоном", v:1200, p:800, ph:"maxi-zel-limon" },
     { n:"Maxi Чай Чёрный с персиком", v:1200, p:800, ph:"maxi-persik" },
     { n:"Maxi Чай Чёрный с клубникой", v:1200, p:800, ph:"maxi-klubnika" },
@@ -532,7 +541,7 @@ var MENU = [
   ]},
   { id:"viski", title:"Виски", items:[
     { n:"Ballantines", p:15000 }, { n:"Jameson", p:15000 }, { n:"Clan MacGregor", p:10000 },
-    { n:"William Lawson", p:10000 }, { n:"Red Rebel", p:12000 },
+    { n:"William Lawson", p:10000 }, { n:"Red Label", p:12000 },
     { n:"Martini", p:8000 }, { n:"Tequila", p:20000 }
   ]},
   { id:"vino", title:"Вино", items:[
@@ -657,7 +666,7 @@ var KK = {
   "Курт":"Құрт", "Чечил":"Шешіл ірімшігі",
 
   /* лимонады */
-  "Клубника":"Құлпынай", "Арбуз":"Қарбыз", "Малина":"Таңқурай",
+  "Клубника":"Құлпынай", "Малина":"Таңқурай",
 
   /* напитки и чай */
   "Fusetea Персик":"Fusetea Шабдалы",
@@ -665,7 +674,6 @@ var KK = {
   "Fusetea Лесные ягоды":"Fusetea Орман жидектері",
   "Fusetea Манго и ромашка":"Fusetea Манго мен түймедақ",
   "Fusetea Манго и ананас":"Fusetea Манго мен ананас",
-  "Fusetea Арбуз":"Fusetea Қарбыз",
   "Maxi Чай Зелёный с лимоном":"Maxi Чай Лимонды жасыл",
   "Maxi Чай Чёрный с персиком":"Maxi Чай Шабдалылы қара",
   "Maxi Чай Чёрный с клубникой":"Maxi Чай Құлпынайлы қара",
@@ -763,7 +771,7 @@ var EN = {
 
   /* лимонады */
   "Манго-маракуйя":"Mango & passion fruit", "Киви-лайм":"Kiwi & lime",
-  "Клубника":"Strawberry", "Мохито":"Mojito", "Арбуз":"Watermelon", "Малина":"Raspberry",
+  "Клубника":"Strawberry", "Мохито":"Mojito", "Малина":"Raspberry",
 
   /* напитки и чай */
   "Фанта":"Fanta", "Спрайт":"Sprite",
@@ -773,7 +781,6 @@ var EN = {
   "Fusetea Лесные ягоды":"Fusetea Forest berries",
   "Fusetea Манго и ромашка":"Fusetea Mango & chamomile",
   "Fusetea Манго и ананас":"Fusetea Mango & pineapple",
-  "Fusetea Арбуз":"Fusetea Watermelon",
   "Maxi Чай Зелёный с лимоном":"Maxi Чай Green, lemon",
   "Maxi Чай Чёрный с персиком":"Maxi Чай Black, peach",
   "Maxi Чай Чёрный с клубникой":"Maxi Чай Black, strawberry",
@@ -826,7 +833,7 @@ var UI = {
     service:"Обслуживание 10%", serviceShort:"Обслуживание", noService:"не начисляется",
     awayOrder:"Заказ с собой", noTable:"Номер столика не указан",
     foot:"Заказ / Тапсырыс — доставка и самовывоз",
-    g:"г", kg:"кг", ml:"мл", l:"л", add:"Добавить", less:"Меньше", more:"Больше",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Добавить", nophoto:"Изображения пока нет", less:"Меньше", more:"Больше",
     delivery:"Доставка", deliveryOrder:"Заказ на доставку",
     skewers:"На шампурах", skRow:"Шампуры",
     skWarn:"⚠️ Не разогревайте шашлык в микроволновке вместе с шампуром — металл в микроволновке искрит. Сначала снимите мясо с шампура.",
@@ -843,7 +850,7 @@ var UI = {
     service:"Қызмет көрсету 10%", serviceShort:"Қызмет көрсету", noService:"есептелмейді",
     awayOrder:"Алып кетуге тапсырыс", noTable:"Үстел нөмірі көрсетілмеген",
     foot:"Тапсырыс — жеткізу және өзіңіз алып кету",
-    g:"г", kg:"кг", ml:"мл", l:"л", add:"Қосу", less:"Азайту", more:"Көбейту",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Қосу", nophoto:"Суреті әзірге жоқ", less:"Азайту", more:"Көбейту",
     delivery:"Жеткізу", deliveryOrder:"Жеткізуге тапсырыс",
     skewers:"Істікпен (на шампурах)", skRow:"Істіктер",
     skWarn:"⚠️ Шашлықты істігімен бірге микротолқынды пеште қыздырмаңыз — металл ұшқын шығарады. Алдымен етті істіктен шешіп алыңыз.",
@@ -860,7 +867,7 @@ var UI = {
     service:"Service 10%", serviceShort:"Service", noService:"not charged",
     awayOrder:"Takeaway order", noTable:"Table number not set",
     foot:"Orders — delivery and takeaway",
-    g:"g", kg:"kg", ml:"ml", l:"l", add:"Add", less:"Less", more:"More",
+    g:"g", kg:"kg", ml:"ml", l:"l", add:"Add", nophoto:"No image yet", less:"Less", more:"More",
     delivery:"Delivery", deliveryOrder:"Delivery order",
     skewers:"On skewers", skRow:"Skewers",
     skWarn:"⚠️ Do not reheat shashlyk in a microwave with the skewer in — metal sparks in a microwave. Take the meat off the skewer first.",
@@ -931,6 +938,9 @@ var INDEX = {};     // key -> {n,ru,p,cat,sk}; sk — шампуров в одн
 var menuEl = document.getElementById("menu");
 var navEl  = document.getElementById("navscroll");
 
+/* заглушка вместо фото: крышка-клош, вилка и ложка */
+var NOPHOTO_SVG = '<svg viewBox="0 0 120 72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v13M14 10v13M18 10v13M10 23q4 7 8 0M14 27v36"/><ellipse cx="106" cy="19" rx="5" ry="9"/><path d="M106 28v35"/><circle cx="60" cy="19" r="3.2"/><path d="M33 52a27 27 0 0 1 54 0z"/><path d="M43 44a18 18 0 0 1 9-11" opacity=".6"/><path d="M26 57h68"/></svg>';
+
 function renderMenu(){
   var html = "", nav = "";
   MENU.forEach(function(cat){
@@ -947,12 +957,13 @@ function renderMenu(){
       html +=
         '<div class="item'+(cat.sets?" set":"")+'" id="it-'+key+'">'+
           (it.img ? '<div class="pic"><img src="'+it.img+'"'+(it.big ? ' data-full="'+it.big+'"' : '')+' width="84" height="64" alt="'+name+'" loading="lazy"></div>' : '')+
+          (it.noph ? '<div class="pic nophoto" role="img" aria-label="'+T.nophoto+'">'+NOPHOTO_SVG+'<span>'+T.nophoto+'</span></div>' : '')+
           '<div class="info">'+
             '<div class="name">'+name+(it.w || it.v ? ' <span class="wt">'+(it.w ? weight(it.w) : volume(it.v))+'</span>' : '')+'</div>'+
             (it.d ? '<div class="desc">'+tr(it.d)+'</div>' : '')+
-            (it.img ? priceHtml : '')+
+            (it.img || it.noph ? priceHtml : '')+
           '</div>'+
-          (it.img ? '' : priceHtml)+
+          (it.img || it.noph ? '' : priceHtml)+
           '<div class="ctrl">'+
             '<button class="add" data-add="'+key+'" aria-label="'+T.add+'">+</button>'+
             '<div class="stepper hidden" id="st-'+key+'">'+

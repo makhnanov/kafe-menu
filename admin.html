@@ -107,7 +107,9 @@ try { pass = localStorage.getItem("kafe_admin") || ""; } catch(e){}
 var MENU = [];      // из index.html
 var BASE = {};      // ключ -> цена в коде сайта
 var SAVED = {};     // ключ -> цена, сохранённая в KV
+var LOST = {};      // сохранённые цены, для которых в меню нет позиции (удалена или сменился k)
 var rows = {};      // ключ -> {row, input}
+var NAMES = {};     // ключ -> название (для поиска и сообщения в Telegram)
 
 function nums(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g," "); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -133,6 +135,31 @@ function loadMenu(){
     if (a < 0 || b < 0) throw new Error("не нашёл MENU в index.html");
     return new Function("return " + h.slice(a + "var MENU = ".length, b + 2))();
   });
+}
+
+/* у каждой позиции — постоянный скрытый ключ k (см. index.html); без него цену не сохранить */
+function checkKeys(){
+  var seen = {};
+  for (var i = 0; i < MENU.length; i++) for (var j = 0; j < MENU[i].items.length; j++){
+    var it = MENU[i].items[j];
+    if (!it.k || !/^[a-z0-9-]{1,60}$/.test(it.k)) return "У позиции «" + it.n + "» нет ключа k в index.html";
+    if (seen[it.k]) return "Ключ «" + it.k + "» повторяется: «" + seen[it.k] + "» и «" + it.n + "»";
+    seen[it.k] = it.n;
+  }
+  return "";
+}
+
+/* старый формат «<id категории>/<название>» -> k; остальное без пары — в LOST */
+function migrate(saved){
+  var byOld = {}, byK = {}, out = {};
+  LOST = {};
+  MENU.forEach(function(cat){ cat.items.forEach(function(it){ byOld[cat.id + "/" + it.n] = it.k; byK[it.k] = 1; }); });
+  Object.keys(saved).forEach(function(key){
+    var k = byK[key] ? key : byOld[key];
+    if (k) { if (out[k] === undefined || byK[key]) out[k] = saved[key]; }
+    else LOST[key] = saved[key];
+  });
+  return out;
 }
 
 /* ---------- Вход ---------- */
@@ -162,11 +189,21 @@ function start(){
   $("login").hidden = true;
   status("Загружаю…");
   Promise.all([loadMenu(), api("GET")]).then(function(res){
-    MENU = res[0]; SAVED = (res[1] && res[1].prices) || {};
+    MENU = res[0];
+    var bad = checkKeys();
+    if (bad) throw new Error(bad);
+    var raw = (res[1] && res[1].prices) || {};
+    SAVED = migrate(raw);
+    needResave = Object.keys(raw).some(function(key){ return SAVED[key] === undefined; });
     render();
     $("editor").hidden = false; $("bar").hidden = false;
     update();
-    if (res[1] && res[1].updated) status("Последнее сохранение: " + new Date(res[1].updated).toLocaleString("ru-RU"));
+    var lost = Object.keys(LOST);
+    if (lost.length) status("В хранилище есть цены для позиций, которых нет в меню: " +
+      lost.map(function(k){ return k + " — " + nums(LOST[k]) + " ₸"; }).join(", ") +
+      ". При следующем сохранении они удалятся.", "err");
+    else if (needResave) status("Цены сохранены в старом формате. Нажми «Сохранить» — переведу их на постоянные ключи позиций.")
+    else if (res[1] && res[1].updated) status("Последнее сохранение: " + new Date(res[1].updated).toLocaleString("ru-RU"));
   }).catch(function(err){
     $("bar").hidden = false; status("Не загрузилось: " + err.message, "err");
   });
@@ -177,8 +214,8 @@ function render(){
   MENU.forEach(function(cat){
     html += '<section data-cat="'+esc(cat.id)+'"><h2>'+esc(cat.title)+'</h2>';
     cat.items.forEach(function(it){
-      var k = cat.id + "/" + it.n;
-      BASE[k] = it.p;
+      var k = it.k;
+      BASE[k] = it.p; NAMES[k] = it.n;
       var cur = SAVED[k] !== undefined ? SAVED[k] : it.p;
       html += '<div class="row" data-k="'+esc(k)+'">'+
         '<div class="n">'+esc(it.n)+'<span class="base">на сайте: '+nums(it.p)+' ₸</span></div>'+
@@ -200,6 +237,7 @@ function value(k){
 }
 function savedPrice(k){ return SAVED[k] !== undefined ? SAVED[k] : BASE[k]; }
 function dirtyCount(){ return Object.keys(rows).filter(function(k){ return value(k) !== savedPrice(k); }).length; }
+var needResave = false;   // в хранилище старые ключи или потерянные цены — сохранение их уберёт
 
 function update(){
   var dirty = 0, bad = 0;
@@ -210,7 +248,7 @@ function update(){
     r.classList.toggle("dirty", v !== savedPrice(k));
     if (isNaN(v)) bad++; else if (v !== savedPrice(k)) dirty++;
   });
-  $("save").disabled = !dirty || bad > 0;
+  $("save").disabled = (!dirty && !needResave) || bad > 0;
   if (bad) status("Цена должна быть целым числом", "err");
   else if (dirty) status("Не сохранено: " + dirty);
   return dirty;
@@ -229,7 +267,7 @@ $("q").addEventListener("input", function(){
   Array.prototype.forEach.call(document.querySelectorAll("section"), function(sec){
     var any = false;
     Array.prototype.forEach.call(sec.querySelectorAll(".row"), function(r){
-      var show = !q || r.dataset.k.slice(r.dataset.k.indexOf("/")+1).toLowerCase().indexOf(q) >= 0;
+      var show = !q || NAMES[r.dataset.k].toLowerCase().indexOf(q) >= 0;
       r.hidden = !show; if (show) any = true;
     });
     sec.hidden = !any;
@@ -239,10 +277,11 @@ $("q").addEventListener("input", function(){
 /* ---------- Сохранение: в KV уходят только цены, отличные от сайта ---------- */
 $("save").onclick = function(){
   var prices = {};
-  Object.keys(rows).forEach(function(k){ var v = value(k); if (v !== BASE[k]) prices[k] = v; });
+  var names = {};
+  Object.keys(rows).forEach(function(k){ var v = value(k); if (v !== BASE[k]) { prices[k] = v; names[k] = NAMES[k]; } });
   $("save").disabled = true; status("Сохраняю…");
-  api("PUT", {prices: prices}).then(function(d){
-    SAVED = d.prices; update();
+  api("PUT", {prices: prices, names: names}).then(function(d){
+    SAVED = d.prices; LOST = {}; needResave = false; update();
     status("Сохранено в " + new Date(d.updated).toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), "ok");
   }).catch(function(err){
     if (err.status === 401) { try { localStorage.removeItem("kafe_admin"); } catch(e){} showLogin("Пароль сменился — войди заново"); return; }

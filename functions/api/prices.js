@@ -1,6 +1,9 @@
 /* Ручка цен: /api/prices (Cloudflare Pages Function + KV).
-   GET — всем: {prices: {"<id категории>/<название>": цена}, updated, by}.
+   GET — всем: {prices: {"<k позиции>": цена}, names: {"<k>": "название"}, updated}.
          Это только изменённые цены; остальные берутся из MENU в index.html.
+         k — постоянный скрытый ключ позиции из MENU (не меняется при переименовании).
+         Старый формат ключа «<id категории>/<название>» ещё принимаем: сайт его понимает,
+         а админка при сохранении переводит на k.
    PUT — только с паролем (заголовок Authorization: Bearer <пароль>):
          тело {prices: {...}} целиком заменяет сохранённое.
    Привязки: KV-хранилище PRICES (wrangler.toml), секрет ADMIN_PASSWORD;
@@ -46,22 +49,35 @@ function validPrices(p) {
   const keys = Object.keys(p);
   if (keys.length > MAX_ITEMS) return "слишком много позиций";
   for (const k of keys) {
-    if (k.length > 200 || !k.includes("/")) return "плохой ключ: " + k.slice(0, 50);
+    if (k.length > 200 || !(/^[a-z0-9-]{1,60}$/.test(k) || k.includes("/"))) return "плохой ключ: " + k.slice(0, 50);
     const v = p[k];
     if (!Number.isInteger(v) || v < 0 || v > 10_000_000) return "плохая цена у «" + k.slice(0, 50) + "»";
   }
   return "";
 }
 
-async function notify(env, before, after, request) {
+/* названия позиций — только для сообщения в Telegram; необязательны */
+function cleanNames(n, prices) {
+  const out = {};
+  if (!n || typeof n !== "object" || Array.isArray(n)) return out;
+  for (const k of Object.keys(prices)) {
+    if (typeof n[k] === "string" && n[k].length <= 200) out[k] = n[k];
+  }
+  return out;
+}
+
+async function notify(env, before, after, names, request) {
   if (!env.TG_BOT_TOKEN || !env.TG_USER) return;
-  const name = (k) => k.slice(k.indexOf("/") + 1);
+  const name = (k) => names[k] || (k.includes("/") ? k.slice(k.indexOf("/") + 1) : k);
+  /* сравниваем по названию: перевод старого ключа на k с той же ценой — не изменение */
+  const byName = (m) => Object.fromEntries(Object.keys(m).map((k) => [name(k), m[k]]));
+  const b = byName(before), a = byName(after);
   const lines = [];
-  for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (before[k] === after[k]) continue;
-    const was = before[k] !== undefined ? before[k] + " ₸" : "как на сайте";
-    const now = after[k] !== undefined ? after[k] + " ₸" : "как на сайте";
-    lines.push(`• ${esc(name(k))}: ${was} → <b>${now}</b>`);
+  for (const n of new Set([...Object.keys(b), ...Object.keys(a)])) {
+    if (b[n] === a[n]) continue;
+    const was = b[n] !== undefined ? b[n] + " ₸" : "как на сайте";
+    const now = a[n] !== undefined ? a[n] + " ₸" : "как на сайте";
+    lines.push(`• ${esc(n)}: ${was} → <b>${now}</b>`);
   }
   if (!lines.length) return;
   const cf = request.cf || {};
@@ -112,8 +128,10 @@ export async function onRequestPut({ request, env }) {
   if (err) return json({ error: err }, 400, h);
 
   const before = (await env.PRICES.get(KEY, { type: "json" })) || { prices: {} };
-  const data = { prices: body.prices, updated: new Date().toISOString() };
+  const names = cleanNames(body.names, body.prices);
+  const data = { prices: body.prices, names, updated: new Date().toISOString() };
   await env.PRICES.put(KEY, JSON.stringify(data));
-  await notify(env, before.prices || {}, data.prices, request);
+  /* названия: новые из запроса, для убранных цен — из прошлой записи */
+  await notify(env, before.prices || {}, data.prices, { ...(before.names || {}), ...names }, request);
   return json({ ok: true, ...data }, 200, h);
 }

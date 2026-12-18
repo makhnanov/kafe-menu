@@ -165,6 +165,16 @@
   }
   .pic img{cursor:zoom-in}
 
+  /* ---------- Заглушка «изображения пока нет» (noph) ---------- */
+  .pic.nophoto{
+    width:84px;height:64px;border-radius:7px;
+    border:1px dashed rgba(245,185,66,.35);background:rgba(245,185,66,.05);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:rgba(245,185,66,.6);text-align:center;
+  }
+  .pic.nophoto svg{width:46px;height:auto}
+  .pic.nophoto span{font-size:8px;line-height:1.1;font-weight:700;color:var(--muted);padding:0 3px}
+
   /* ---------- Фото на весь экран ----------
      открывается из миниатюры (FLIP-анимация), закрывается кликом мимо фото, ✕ или Esc */
   .lb{
@@ -333,6 +343,51 @@
 
   footer{text-align:center;color:var(--text);font-size:15.5px;padding-top:30px;padding-bottom:14px;line-height:1.9}
   footer a{color:var(--gold2);text-decoration:none;font-weight:800;font-size:22px;letter-spacing:.5px}
+  /* ---------- Десктоп: меню на всю ширину окна ----------
+     позиции раздела — сеткой карточек; у блюд с фото оно сверху, во всю ширину карточки.
+     Корзина, нижняя панель и всплывашки остаются узкими по центру. */
+  @media (min-width:900px){
+    header, main, footer{max-width:none;padding-left:32px;padding-right:32px}
+    .navrow{max-width:none;padding-left:24px;padding-right:24px}
+    .navscroll a{font-size:14px;padding:9px 12px}
+    h1{font-size:40px}
+    section{
+      display:grid;gap:14px;align-items:stretch;
+      grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+      margin-top:34px;
+    }
+    section > h2, section > .note{grid-column:1/-1;margin-bottom:0}
+    h2{font-size:20px}
+    .item{margin-bottom:0}
+    .item:hover{border-color:rgba(245,185,66,.45)}
+    .item.hasimg{
+      display:grid;grid-template-columns:1fr auto;
+      grid-template-areas:"pic pic" "info ctrl";
+      grid-template-rows:auto 1fr;
+      align-items:end;gap:12px 10px;
+      padding:0 14px 14px;overflow:hidden;
+    }
+    .item.hasimg .pic{grid-area:pic;margin:0 -14px}
+    .item.hasimg .pic img{
+      width:100%;height:auto;aspect-ratio:4/3;
+      border:none;border-bottom:1px solid var(--line);border-radius:0;
+    }
+    .item.hasimg .info{grid-area:info;align-self:start}
+    .item.hasimg .ctrl{grid-area:ctrl}
+    .item.hasimg .name{font-size:17px}
+    .item.hasimg .desc{font-size:13.5px}
+    .item.hasimg .price{margin:8px 0 0;padding:0;font-size:18px}
+    .item.hasimg .pic.nophoto{
+      width:auto;height:auto;aspect-ratio:4/3;gap:10px;
+      background:#1d1710;
+      border:none;border-bottom:1px dashed rgba(245,185,66,.3);border-radius:0;
+    }
+    .item.hasimg .pic.nophoto svg{width:42%}
+    .item.hasimg .pic.nophoto span{font-size:15px;letter-spacing:.3px}
+    .set.hasimg{padding-left:14px}
+    /* цветная полоса сета — только вдоль текста, фото её перекрывает */
+    .item.hasimg .pic{position:relative;z-index:2}
+  }
 </style>
 </head>
 <body>
@@ -427,131 +482,139 @@ var MENU = [
      w — вес порции в граммах, v — объём в мл (источник правды — кабинет Яндекс Еды);
      ph — фото с Яндекса: img/ya/t/<ph>.jpg (миниатюра), img/ya/<ph>.jpg (оригинал) */
   { id:"sets", title:"Сеты", sets:true, items:[
-    { n:"Сет 1 «Дастархан»",  d:"10 Баранина + 5 Окорочка <span class='gift'>в подарок</span>",                    p:10000, ph:"set1", sk:15, parts:{"Баранина":10,"Окорочка":5} },
-    { n:"Сет 2 «На двоих»",  d:"5 Баранина + 2 Окорочка <span class='gift'>в подарок</span>",                     p:5000,  ph:"set2", sk:7, parts:{"Баранина":5,"Окорочка":2} },
-    { n:"Сет 3 «Той»",  d:"20 Баранина + 5 Окорочка + 5 Крылышки + 5 Филе <span class='gift'>в подарок</span>", p:20000, ph:"set3", sk:35, parts:{"Баранина":20,"Окорочка":5,"Крылышки":5,"Филе":5} },
-    { n:"Сет 4 «Утиная охота»",  d:"10 Утка + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  ph:"set4", sk:13, parts:{"Утка":10,"Окорочка":3} },
-    { n:"Сет 5 «Крылатый»",  d:"10 Крылышки + 3 Окорочка <span class='gift'>в подарок</span>",                    p:6000,  img:"img/set5.jpg", sk:13, parts:{"Крылышки":10,"Окорочка":3} },
-    { n:"Сет 6 «Восточный»",  d:"10 Люля + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  ph:"set6", sk:13, parts:{"Люля":10,"Окорочка":3} },
-    { n:"Сет 7 «Нежный»",  d:"10 Филе + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  img:"img/set7.jpg", sk:13, parts:{"Филе":10,"Окорочка":3} },
-    { n:"Куриные и сырные закуски", d:"Сырные шарики, сырные палочки, наггетсы, стрипсы, белый и красный соус", w:580, p:3800, ph:"zakuski-set" },
-    { n:"Арахис, фисташки, курт и чечил к пиву", w:400, p:3500, ph:"k-pivu" }
+    { n:"Сет 1 «Дастархан»", k:"set-1-dastarhan",  d:"10 Баранина + 5 Окорочка <span class='gift'>в подарок</span>",                    p:10000, ph:"set1", sk:15, parts:{"Баранина":10,"Окорочка":5} },
+    { n:"Сет 2 «На двоих»", k:"set-2-na-dvoih",  d:"5 Баранина + 2 Окорочка <span class='gift'>в подарок</span>",                     p:5000,  ph:"set2", sk:7, parts:{"Баранина":5,"Окорочка":2} },
+    { n:"Сет 3 «Той»", k:"set-3-toy",  d:"20 Баранина + 5 Окорочка + 5 Крылышки + 5 Филе <span class='gift'>в подарок</span>", p:20000, ph:"set3", sk:35, parts:{"Баранина":20,"Окорочка":5,"Крылышки":5,"Филе":5} },
+    { n:"Сет 4 «Утиная охота»", k:"set-4-utinaya-ohota",  d:"10 Утка + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  ph:"set4", sk:13, parts:{"Утка":10,"Окорочка":3} },
+    { n:"Сет 5 «Крылатый»", k:"set-5-krylatyy",  d:"10 Крылышки + 3 Окорочка <span class='gift'>в подарок</span>",                    p:6000,  noph:1, sk:13, parts:{"Крылышки":10,"Окорочка":3} },
+    { n:"Сет 6 «Восточный»", k:"set-6-vostochnyy",  d:"10 Люля + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  ph:"set6", sk:13, parts:{"Люля":10,"Окорочка":3} },
+    { n:"Сет 7 «Нежный»", k:"set-7-nezhnyy",  d:"10 Филе + 3 Окорочка <span class='gift'>в подарок</span>",                        p:6000,  noph:1, sk:13, parts:{"Филе":10,"Окорочка":3} },
+    { n:"Куриные и сырные закуски", k:"kurinye-i-syrnye-zakuski", d:"Сырные шарики, сырные палочки, наггетсы, стрипсы, белый и красный соус", w:580, p:3800, ph:"zakuski-set" },
+    { n:"Арахис, фисташки, курт и чечил к пиву", k:"arahis-fistashki-kurt-i-chechil-k-pivu", w:400, p:3500, ph:"k-pivu" }
   ]},
   { id:"shashlyk", title:"Шашлыки", skewer:true, note:"🔥 Акция: баранина — 1000 ₸", items:[
-    { n:"Баранина", w:90, p:1000, ph:"baranina" }, { n:"Шампиньоны", w:190, p:800, ph:"shampinony" }, { n:"Крылышки", w:140, p:600, ph:"krylyshki" },
-    { n:"Филе", w:120, p:600, ph:"file" }, { n:"Шашлык «Наполеон» из баранины", w:100, p:1000, ph:"napoleon" }, { n:"Утка", w:130, p:600, ph:"utka" },
-    { n:"Люля", w:90, p:600, ph:"lyulya" }, { n:"Люля в оболочке", w:90, p:600, ph:"lyulya-obolochka" }, { n:"Окорочка", w:110, p:350, ph:"okorochka" },
-    { n:"Шашлык «Рулет» из говядины", w:90, p:700, ph:"rulet" }, { n:"Ребрышки", w:110, p:700, ph:"rebryshki" }, { n:"Стейк", w:350, p:4290, ph:"steik" },
-    { n:"Печень в оболочке", w:110, p:450, ph:"pechen" }
+    { n:"Баранина", k:"baranina", w:90, p:1000, ph:"baranina" }, { n:"Шампиньоны", k:"shampinony", w:190, p:800, ph:"shampinony" }, { n:"Крылышки", k:"krylyshki", w:140, p:600, ph:"krylyshki" },
+    { n:"Филе", k:"file", w:120, p:600, ph:"file" }, { n:"Шашлык «Наполеон» из баранины", k:"shashlyk-napoleon-iz-baraniny", w:100, p:1000, ph:"napoleon" }, { n:"Утка", k:"utka", w:130, p:600, ph:"utka" },
+    { n:"Люля", k:"lyulya", w:90, p:600, ph:"lyulya" }, { n:"Люля в оболочке", k:"lyulya-v-obolochke", w:90, p:600, ph:"lyulya-obolochka" }, { n:"Окорочка", k:"okorochka", w:110, p:350, ph:"okorochka" },
+    { n:"Шашлык «Рулет» из говядины", k:"shashlyk-rulet-iz-govyadiny", w:90, p:700, ph:"rulet" }, { n:"Ребрышки", k:"rebryshki", w:110, p:700, ph:"rebryshki" }, { n:"Стейк", k:"steyk", w:350, p:4290, ph:"steik" },
+    { n:"Печень в оболочке", k:"pechen-v-obolochke", w:110, p:450, ph:"pechen" }
   ]},
   { id:"pervoe", title:"Первое", items:[
-    { n:"Шорпа из сайгака", w:450, p:1500, ph:"shorpa-saigak" }, { n:"Шорпа из баранины", w:450, p:1500, ph:"shorpa-baranina" },
-    { n:"Лапша", w:400, p:1400, ph:"lapsha" }, { n:"Пельмени в бульоне", w:400, p:1600, ph:"pelmeni" },
-    { n:"Пельмени в красном бульоне", w:400, p:1600, ph:"pelmeni-krasnyi" },
-    { n:"Лагман", w:450, p:1600, ph:"lagman" }
+    { n:"Шорпа из сайгака", k:"shorpa-iz-saygaka", w:450, p:1500, ph:"shorpa-saigak" }, { n:"Шорпа из баранины", k:"shorpa-iz-baraniny", w:450, p:1500, ph:"shorpa-baranina" },
+    { n:"Лапша", k:"lapsha", w:400, p:1400, ph:"lapsha" }, { n:"Пельмени в бульоне", k:"pelmeni-v-bulone", w:400, p:1600, ph:"pelmeni" },
+    { n:"Пельмени в красном бульоне", k:"pelmeni-v-krasnom-bulone", w:400, p:1600, ph:"pelmeni-krasnyi" },
+    { n:"Лагман", k:"lagman", w:450, p:1600, ph:"lagman" }
   ]},
   { id:"vtoroe", title:"Второе", items:[
-    { n:"Мясо по-тайски", w:300, p:1500, ph:"myaso-tai" }, { n:"Фри с мясом", w:400, p:1900, ph:"fri-myaso" },
-    { n:"Курица с грибами", w:350, p:1900, ph:"kurica-griby" }, { n:"Куырдак из баранины", w:400, p:3500, ph:"kuyrdak-baranina" },
-    { n:"Куырдак из сайгака", w:400, p:2500, ph:"kuyrdak-saigak" },
-    { n:"Куырдак из конины", w:400, p:3500, ph:"kuyrdak-konina" },
-    { n:"Окорочка в кисло-сладком соусе с картофелем", w:450, p:1690 },
-    { n:"Тебян", w:400, p:3500, ph:"tebyan" },
-    { n:"Гуйру", w:450, p:1600, ph:"guiru" }, { n:"Цомян", w:450, p:1600, ph:"tsomyan" },
-    { n:"Дин-Дин Цомян", w:300, p:1700, ph:"din-din" },
-    { n:"Пельмени во фритюре", w:200, p:1500 },
-    { n:"Бешбармак из конины", w:1000, p:18000, ph:"beshbarmak" }
+    { n:"Мясо по-тайски", k:"myaso-po-tayski", w:300, p:1500, ph:"myaso-tai" }, { n:"Фри с мясом", k:"fri-s-myasom", w:400, p:1900, ph:"fri-myaso" },
+    { n:"Курица с грибами", k:"kuritsa-s-gribami", w:350, p:1900, ph:"kurica-griby" }, { n:"Куырдак из баранины", k:"kuyrdak-iz-baraniny", w:400, p:3500, ph:"kuyrdak-baranina" },
+    { n:"Куырдак из сайгака", k:"kuyrdak-iz-saygaka", w:400, p:2500, ph:"kuyrdak-saigak" },
+    { n:"Куырдак из конины", k:"kuyrdak-iz-koniny", w:400, p:3500, ph:"kuyrdak-konina" },
+    { n:"Окорочка в кисло-сладком соусе с картофелем", k:"okorochka-v-kislo-sladkom-souse-s-kartofelem", w:450, p:1690, noph:1 },
+    { n:"Тебян", k:"tebyan", w:400, p:3500, ph:"tebyan" },
+    { n:"Гуйру", k:"guyru", w:450, p:1600, ph:"guiru" }, { n:"Цомян", k:"tsomyan", w:450, p:1600, ph:"tsomyan" },
+    { n:"Дин-Дин Цомян", k:"din-din-tsomyan", w:300, p:1700, ph:"din-din" },
+    { n:"Пельмени во фритюре", k:"pelmeni-vo-frityure", w:200, p:1500, noph:1 },
+    { n:"Бешбармак из конины", k:"beshbarmak-iz-koniny", w:1000, p:18000, ph:"beshbarmak" }
   ]},
   { id:"salaty", title:"Салаты", items:[
-    { n:"Оливье", w:300, p:2290, ph:"olivie" }, { n:"Крабовый", w:300, p:2290, ph:"krabovyi" },
-    { n:"Свежий", w:250, p:1290, ph:"svezhii" }, { n:"Ачи-чук", w:250, p:1290, ph:"achichuk" },
-    { n:"Греческий", w:300, p:2200, ph:"grecheskii" }
+    { n:"Оливье", k:"olive", w:300, p:2290, ph:"olivie" }, { n:"Крабовый", k:"krabovyy", w:300, p:2290, ph:"krabovyi" },
+    { n:"Свежий", k:"svezhiy", w:250, p:1290, ph:"svezhii" }, { n:"Ачи-чук", k:"achi-chuk", w:250, p:1290, ph:"achichuk" },
+    { n:"Греческий", k:"grecheskiy", w:300, p:2200, ph:"grecheskii" }
   ]},
   { id:"garniry", title:"Гарниры", items:[
-    { n:"Рис", w:200, p:400, ph:"ris" }, { n:"Фри", w:200, p:800, ph:"fri" }
+    { n:"Рис", k:"ris", w:200, p:400, ph:"ris" }, { n:"Фри", k:"fri", w:200, p:800, ph:"fri" }
   ]},
   { id:"hleb", title:"Хлеб", items:[
-    { n:"Хлеб — корзина", w:250, p:300, ph:"hleb" }
+    { n:"Хлеб — корзина", k:"hleb-korzina", w:250, p:300, ph:"hleb" }
   ]},
   { id:"sousy", title:"Соусы", items:[
-    { n:"Соус белый", w:50, p:200, ph:"sous-belyi" }, { n:"Соус красный", w:50, p:200, ph:"sous-krasnyi" },
-    { n:"Чертополох", w:500, p:500, ph:"chertopoloh" }
+    { n:"Соус белый", k:"sous-belyy", w:50, p:200, ph:"sous-belyi" }, { n:"Соус красный", k:"sous-krasnyy", w:50, p:200, ph:"sous-krasnyi" },
+    { n:"Чертополох", k:"chertopoloh", w:500, p:500, ph:"chertopoloh" }
   ]},
   { id:"limonady", title:"Лимонады", items:[
-    { n:"Манго-маракуйя", v:1000, p:1790, ph:"lim-mango" }, { n:"Киви-лайм", v:1000, p:1790, ph:"lim-kivi" },
-    { n:"Клубника", v:1000, p:1790, ph:"lim-klubnika" }, { n:"Мохито", v:1000, p:1790, ph:"lim-mohito" },
-    { n:"Арбуз", p:1790 }, { n:"Малина", v:1000, p:1790, ph:"lim-malina" }
+    { n:"Манго-маракуйя", k:"mango-marakuyya", v:1000, p:1790, ph:"lim-mango" }, { n:"Киви-лайм", k:"kivi-laym", v:1000, p:1790, ph:"lim-kivi" },
+    { n:"Клубника", k:"klubnika", v:1000, p:1790, ph:"lim-klubnika" }, { n:"Мохито", k:"mohito", v:1000, p:1790, ph:"lim-mohito" },
+    { n:"Малина", k:"malina", v:1000, p:1790, ph:"lim-malina" }
   ]},
   { id:"napitki", title:"Напитки", items:[
-    { n:"Кока-кола 0,5 л", p:600, ph:"coca-05" },
-    { n:"Кока-кола 1 л", p:800, ph:"coca-1l" },
-    { n:"Кока-кола 2 л", p:1100, ph:"coca-2l" },
-    { n:"Фанта", v:1000, p:800, ph:"fanta" }, { n:"Спрайт", v:1000, p:800, ph:"sprite" },
-    { n:"Пепси", v:1000, p:800, ph:"pepsi" }, { n:"Алекс", v:1500, p:700, ph:"alex" },
-    { n:"Морс из каркаде", v:500, p:500, ph:"mors-karkade" },
-    { n:"Fusetea Персик", v:1000, p:800, ph:"fuse-persik" },
-    { n:"Fusetea Лимон", v:1000, p:800, ph:"fuse-limon" },
-    { n:"Fusetea Лесные ягоды", p:800 },
-    { n:"Fusetea Манго и ромашка", v:1000, p:800, ph:"fuse-mango-romashka" },
-    { n:"Fusetea Манго и ананас", v:1000, p:800, ph:"fuse-mango-ananas" },
-    { n:"Fusetea Арбуз", v:1000, p:800, ph:"fuse-arbuz" },
-    { n:"Maxi Чай Зелёный с лимоном", v:1200, p:800, ph:"maxi-zel-limon" },
-    { n:"Maxi Чай Чёрный с персиком", v:1200, p:800, ph:"maxi-persik" },
-    { n:"Maxi Чай Чёрный с клубникой", v:1200, p:800, ph:"maxi-klubnika" },
-    { n:"Maxi Чай Чёрный с лесными ягодами", v:1200, p:800, ph:"maxi-yagody" },
-    { n:"Maxi Чай Лайм и мята", v:1200, p:800, ph:"maxi-laim-myata" }
+    { n:"Кока-кола 0,5 л", k:"koka-kola-0-5-l", p:600, ph:"coca-05" },
+    { n:"Кока-кола 1 л", k:"koka-kola-1-l", p:800, ph:"coca-1l" },
+    { n:"Кока-кола 2 л", k:"koka-kola-2-l", p:1100, ph:"coca-2l" },
+    { n:"Фанта", k:"fanta", v:1000, p:800, ph:"fanta" }, { n:"Спрайт", k:"sprayt", v:1000, p:800, ph:"sprite" },
+    { n:"Пепси", k:"pepsi", v:1000, p:800, ph:"pepsi" }, { n:"Алекс", k:"aleks", v:1500, p:700, ph:"alex" },
+    { n:"Морс из каркаде", k:"mors-iz-karkade", v:500, p:500, ph:"mors-karkade" },
+    { n:"Fusetea Персик", k:"fusetea-persik", v:1000, p:800, ph:"fuse-persik" },
+    { n:"Fusetea Лимон", k:"fusetea-limon", v:1000, p:800, ph:"fuse-limon" },
+    { n:"Fusetea Лесные ягоды", k:"fusetea-lesnye-yagody", p:800, noph:1 },
+    { n:"Fusetea Манго и ромашка", k:"fusetea-mango-i-romashka", v:1000, p:800, ph:"fuse-mango-romashka" },
+    { n:"Fusetea Манго и ананас", k:"fusetea-mango-i-ananas", v:1000, p:800, ph:"fuse-mango-ananas" },
+    { n:"Maxi Чай Зелёный с лимоном", k:"maxi-chay-zelenyy-s-limonom", v:1200, p:800, ph:"maxi-zel-limon" },
+    { n:"Maxi Чай Чёрный с персиком", k:"maxi-chay-chernyy-s-persikom", v:1200, p:800, ph:"maxi-persik" },
+    { n:"Maxi Чай Чёрный с клубникой", k:"maxi-chay-chernyy-s-klubnikoy", v:1200, p:800, ph:"maxi-klubnika" },
+    { n:"Maxi Чай Чёрный с лесными ягодами", k:"maxi-chay-chernyy-s-lesnymi-yagodami", v:1200, p:800, ph:"maxi-yagody" },
+    { n:"Maxi Чай Лайм и мята", k:"maxi-chay-laym-i-myata", v:1200, p:800, ph:"maxi-laim-myata" }
   ]},
   { id:"chai", title:"Чай", items:[
-    { n:"Молочный улун", p:800 }, { n:"Ташкентский", p:800 },
-    { n:"Чай малиновый", p:800 }, { n:"Чай клубничный", p:800 }
+    { n:"Молочный улун", k:"molochnyy-ulun", p:800 }, { n:"Ташкентский", k:"tashkentskiy", p:800 },
+    { n:"Чай малиновый", k:"chay-malinovyy", p:800 }, { n:"Чай клубничный", k:"chay-klubnichnyy", p:800 }
   ]},
   { id:"zakuski", title:"Закуски", items:[
-    { n:"Арахис", w:100, p:600, ph:"arahis" }, { n:"Арахис в глазури", d:"Вкусы: икра, сыр", w:100, p:720, ph:"arahis-glazur" },
-    { n:"Арахис «Караван орехов» солёный", w:150, p:810, ph:"arahis-karavan" },
-    { n:"Фисташки", w:100, p:1000, ph:"fistashki" },
-    { n:"Семечки «Джин» солёные", w:140, p:1000, ph:"semechki-dzhin" },
-    { n:"Семечки «Джин» полосатые", w:100, p:1000, ph:"semechki-polos" },
-    { n:"Лейс большой", d:"Вкусы: сметана и зелень, лосось, краб, сыр, шашлык", w:140, p:1200, ph:"lays-big" },
-    { n:"Лейс маленький", d:"Вкусы: лобстер, сметана и зелень, краб, паприка, сметана и лук", w:70, p:1000, ph:"lays-small" },
-    { n:"Grenki «Гарлики»", d:"Вкусы: телятина с аджикой, холодец с хреном, чеснок", w:90, p:700, ph:"grenki-garliki" },
-    { n:"Grenki «Кириешки»", w:100, p:700, ph:"grenki-kirieshki" },
-    { n:"Кириешки", d:"Вкусы: шашлык, курица, ветчина и сыр, охотничьи колбаски, красная икра", w:40, p:200, ph:"kirieshki" },
-    { n:"Кириешки «Сёмга с соусом»", w:60, p:500, ph:"kirieshki-semga" },
-    { n:"Гризли", d:"Вкус: сметана и лук", w:100, p:1000, ph:"grizzly" },
-    { n:"Курт", w:50, p:1000, ph:"kurt" }, { n:"Чечил", w:100, p:800, ph:"chechil" }
+    { n:"Арахис", k:"arahis", w:100, p:600, ph:"arahis" }, { n:"Арахис в глазури", k:"arahis-v-glazuri", d:"Вкусы: икра, сыр", w:100, p:720, ph:"arahis-glazur" },
+    { n:"Арахис «Караван орехов» солёный", k:"arahis-karavan-orehov-solenyy", w:150, p:810, ph:"arahis-karavan" },
+    { n:"Фисташки", k:"fistashki", w:100, p:1000, ph:"fistashki" },
+    { n:"Семечки «Джин» солёные", k:"semechki-dzhin-solenye", w:140, p:1000, ph:"semechki-dzhin" },
+    { n:"Семечки «Джин» полосатые", k:"semechki-dzhin-polosatye", w:100, p:1000, ph:"semechki-polos" },
+    { n:"Лейс большой", k:"leys-bolshoy", d:"Вкусы: сметана и зелень, лосось, краб, сыр, шашлык", w:140, p:1200, ph:"lays-big" },
+    { n:"Лейс маленький", k:"leys-malenkiy", d:"Вкусы: лобстер, сметана и зелень, краб, паприка, сметана и лук", w:70, p:1000, ph:"lays-small" },
+    { n:"Grenki «Гарлики»", k:"grenki-garliki", d:"Вкусы: телятина с аджикой, холодец с хреном, чеснок", w:90, p:700, ph:"grenki-garliki" },
+    { n:"Grenki «Кириешки»", k:"grenki-kirieshki", w:100, p:700, ph:"grenki-kirieshki" },
+    { n:"Кириешки", k:"kirieshki", d:"Вкусы: шашлык, курица, ветчина и сыр, охотничьи колбаски, красная икра", w:40, p:200, ph:"kirieshki" },
+    { n:"Кириешки «Сёмга с соусом»", k:"kirieshki-semga-s-sousom", w:60, p:500, ph:"kirieshki-semga" },
+    { n:"Гризли", k:"grizli", d:"Вкус: сметана и лук", w:100, p:1000, ph:"grizzly" },
+    { n:"Курт", k:"kurt", w:50, p:1000, ph:"kurt" }, { n:"Чечил", k:"chechil", w:100, p:800, ph:"chechil" }
   ]},
   { id:"pivo", title:"Пиво", items:[
-    { n:"Миллер", p:1200 }, { n:"Эфес", p:1200 }, { n:"Бавария", p:1200 },
-    { n:"Хайнекен", p:1200 }, { n:"Холстен", p:1200 },
-    { n:"Прага, разливное", p:700 }, { n:"Чимкентское, разливное", p:700 }
+    { n:"Миллер", k:"miller", p:1200 }, { n:"Эфес", k:"efes", p:1200 }, { n:"Бавария", k:"bavariya", p:1200 },
+    { n:"Хайнекен", k:"hayneken", p:1200 }, { n:"Холстен", k:"holsten", p:1200 },
+    { n:"Прага, разливное", k:"praga-razlivnoe", p:700 }, { n:"Чимкентское, разливное", k:"chimkentskoe-razlivnoe", p:700 }
   ]},
   { id:"vodka", title:"Водка", items:[
-    { n:"Хортица", p:4500 }, { n:"Кызылжар", p:5500 }, { n:"Хаома", p:4000 },
-    { n:"Nemiroff", p:8000 }, { n:"ABSOLUT", p:10000 }
+    { n:"Хортица", k:"hortitsa", p:4500 }, { n:"Кызылжар", k:"kyzylzhar", p:5500 }, { n:"Хаома", k:"haoma", p:4000 },
+    { n:"Nemiroff", k:"nemiroff", p:8000 }, { n:"ABSOLUT", k:"absolut", p:10000 }
   ]},
   { id:"viski", title:"Виски", items:[
-    { n:"Ballantines", p:15000 }, { n:"Jameson", p:15000 }, { n:"Clan MacGregor", p:10000 },
-    { n:"William Lawson", p:10000 }, { n:"Red Rebel", p:12000 },
-    { n:"Martini", p:8000 }, { n:"Tequila", p:20000 }
+    { n:"Ballantines", k:"ballantines", p:15000 }, { n:"Jameson", k:"jameson", p:15000 }, { n:"Clan MacGregor", k:"clan-macgregor", p:10000 },
+    { n:"William Lawson", k:"william-lawson", p:10000 }, { n:"Red Label", k:"red-label", p:12000 },
+    { n:"Martini", k:"martini", p:8000 }, { n:"Tequila", k:"tequila", p:20000 }
   ]},
   { id:"vino", title:"Вино", items:[
-    { n:"Алазанская Долина", p:6000 }, { n:"Алазанская светлое", p:6000 }
+    { n:"Алазанская Долина", k:"alazanskaya-dolina", p:6000 }, { n:"Алазанская светлое", k:"alazanskaya-svetloe", p:6000 }
   ]}
 ];
 
 /* ---------- Цены из админки (admin.html → /api/prices → Cloudflare KV) ----------
-   Там хранятся только изменённые цены: {"<id категории>/<название>": цена}.
+   Там хранятся только изменённые цены: {"<k позиции>": цена}.
+   k — постоянный скрытый ключ позиции: гости его не видят, и его НИКОГДА не меняют.
+   Поэтому название и раздел можно править свободно — цена из админки не потеряется.
+   Новой позиции — новый уникальный k (латиница, цифры, дефис).
+   Старый формат ключа «<id категории>/<название>» понимаем, пока админка не пересохранит цены.
    Сначала берём копию, запомненную в браузере (страница не мигает старыми ценами),
    после первой отрисовки спрашиваем свежие. Нет сети — остаются цены отсюда. */
 /* на Cloudflare и локально — своя ручка, с GitHub Pages — боевая на Cloudflare */
 var PRICES_URL = /github\.io$/.test(location.hostname)
   ? "https://shashlik-fish-beer.pages.dev/api/prices" : "/api/prices";
 var BASE_P = {};
-MENU.forEach(function(cat){ cat.items.forEach(function(it){ BASE_P[cat.id+"/"+it.n] = it.p; }); });
+MENU.forEach(function(cat){ cat.items.forEach(function(it){
+  if (!it.k || BASE_P[it.k] !== undefined) console.error("нет ключа k или он повторяется:", it.n);
+  BASE_P[it.k] = it.p;
+}); });
 function applyPrices(map){
   var changed = false;
   MENU.forEach(function(cat){ cat.items.forEach(function(it){
-    var k = cat.id+"/"+it.n, p = (map && typeof map[k] === "number") ? map[k] : BASE_P[k];
+    var old = cat.id+"/"+it.n, p = BASE_P[it.k];
+    if (map && typeof map[it.k] === "number") p = map[it.k];
+    else if (map && typeof map[old] === "number") p = map[old];
     if (it.p !== p){ it.p = p; changed = true; }
   }); });
   return changed;
@@ -656,7 +719,7 @@ var KK = {
   "Курт":"Құрт", "Чечил":"Шешіл ірімшігі",
 
   /* лимонады */
-  "Клубника":"Құлпынай", "Арбуз":"Қарбыз", "Малина":"Таңқурай",
+  "Клубника":"Құлпынай", "Малина":"Таңқурай",
 
   /* напитки и чай */
   "Fusetea Персик":"Fusetea Шабдалы",
@@ -664,7 +727,6 @@ var KK = {
   "Fusetea Лесные ягоды":"Fusetea Орман жидектері",
   "Fusetea Манго и ромашка":"Fusetea Манго мен түймедақ",
   "Fusetea Манго и ананас":"Fusetea Манго мен ананас",
-  "Fusetea Арбуз":"Fusetea Қарбыз",
   "Maxi Чай Зелёный с лимоном":"Maxi Чай Лимонды жасыл",
   "Maxi Чай Чёрный с персиком":"Maxi Чай Шабдалылы қара",
   "Maxi Чай Чёрный с клубникой":"Maxi Чай Құлпынайлы қара",
@@ -762,7 +824,7 @@ var EN = {
 
   /* лимонады */
   "Манго-маракуйя":"Mango & passion fruit", "Киви-лайм":"Kiwi & lime",
-  "Клубника":"Strawberry", "Мохито":"Mojito", "Арбуз":"Watermelon", "Малина":"Raspberry",
+  "Клубника":"Strawberry", "Мохито":"Mojito", "Малина":"Raspberry",
 
   /* напитки и чай */
   "Фанта":"Fanta", "Спрайт":"Sprite",
@@ -772,7 +834,6 @@ var EN = {
   "Fusetea Лесные ягоды":"Fusetea Forest berries",
   "Fusetea Манго и ромашка":"Fusetea Mango & chamomile",
   "Fusetea Манго и ананас":"Fusetea Mango & pineapple",
-  "Fusetea Арбуз":"Fusetea Watermelon",
   "Maxi Чай Зелёный с лимоном":"Maxi Чай Green, lemon",
   "Maxi Чай Чёрный с персиком":"Maxi Чай Black, peach",
   "Maxi Чай Чёрный с клубникой":"Maxi Чай Black, strawberry",
@@ -825,7 +886,7 @@ var UI = {
     service:"Обслуживание 10%", serviceShort:"Обслуживание", noService:"не начисляется",
     awayOrder:"Заказ с собой", noTable:"Номер столика не указан",
     foot:"Заказ / Тапсырыс — доставка и самовывоз",
-    g:"г", kg:"кг", ml:"мл", l:"л", add:"Добавить", less:"Меньше", more:"Больше",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Добавить", nophoto:"Изображения пока нет", less:"Меньше", more:"Больше",
     delivery:"Доставка", deliveryOrder:"Заказ на доставку",
     skewers:"На шампурах", skRow:"Шампуры",
     skWarn:"⚠️ Не разогревайте шашлык в микроволновке вместе с шампуром — металл в микроволновке искрит. Сначала снимите мясо с шампура.",
@@ -842,7 +903,7 @@ var UI = {
     service:"Қызмет көрсету 10%", serviceShort:"Қызмет көрсету", noService:"есептелмейді",
     awayOrder:"Алып кетуге тапсырыс", noTable:"Үстел нөмірі көрсетілмеген",
     foot:"Тапсырыс — жеткізу және өзіңіз алып кету",
-    g:"г", kg:"кг", ml:"мл", l:"л", add:"Қосу", less:"Азайту", more:"Көбейту",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Қосу", nophoto:"Суреті әзірге жоқ", less:"Азайту", more:"Көбейту",
     delivery:"Жеткізу", deliveryOrder:"Жеткізуге тапсырыс",
     skewers:"Істікпен (на шампурах)", skRow:"Істіктер",
     skWarn:"⚠️ Шашлықты істігімен бірге микротолқынды пеште қыздырмаңыз — металл ұшқын шығарады. Алдымен етті істіктен шешіп алыңыз.",
@@ -859,7 +920,7 @@ var UI = {
     service:"Service 10%", serviceShort:"Service", noService:"not charged",
     awayOrder:"Takeaway order", noTable:"Table number not set",
     foot:"Orders — delivery and takeaway",
-    g:"g", kg:"kg", ml:"ml", l:"l", add:"Add", less:"Less", more:"More",
+    g:"g", kg:"kg", ml:"ml", l:"l", add:"Add", nophoto:"No image yet", less:"Less", more:"More",
     delivery:"Delivery", deliveryOrder:"Delivery order",
     skewers:"On skewers", skRow:"Skewers",
     skWarn:"⚠️ Do not reheat shashlyk in a microwave with the skewer in — metal sparks in a microwave. Take the meat off the skewer first.",
@@ -933,6 +994,9 @@ var INDEX = {};     // key -> {n,ru,p,cat,sk}; sk — шампуров в одн
 var menuEl = document.getElementById("menu");
 var navEl  = document.getElementById("navscroll");
 
+/* заглушка вместо фото: крышка-клош, вилка и ложка */
+var NOPHOTO_SVG = '<svg viewBox="0 0 120 72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v13M14 10v13M18 10v13M10 23q4 7 8 0M14 27v36"/><ellipse cx="106" cy="19" rx="5" ry="9"/><path d="M106 28v35"/><circle cx="60" cy="19" r="3.2"/><path d="M33 52a27 27 0 0 1 54 0z"/><path d="M43 44a18 18 0 0 1 9-11" opacity=".6"/><path d="M26 57h68"/></svg>';
+
 function renderMenu(){
   var html = "", nav = "";
   MENU.forEach(function(cat){
@@ -947,14 +1011,16 @@ function renderMenu(){
       INDEX[key] = { n:name, ru:it.n, p:it.p, cat:title, sk: it.sk || (cat.skewer ? 1 : 0) };
       var priceHtml = '<div class="price">'+money(it.p)+'</div>';
       html +=
-        '<div class="item'+(cat.sets?" set":"")+'" id="it-'+key+'">'+
-          (it.img ? '<div class="pic"><img src="'+it.img+'"'+(it.big ? ' data-full="'+it.big+'"' : '')+' width="84" height="64" alt="'+name+'" loading="lazy"></div>' : '')+
+        '<div class="item'+(cat.sets?" set":"")+(it.img||it.noph?" hasimg":"")+'" id="it-'+key+'">'+
+          // на десктопе фото крупное — браузер берёт оригинал вместо миниатюры (srcset)
+          (it.img ? '<div class="pic"><img src="'+it.img+'"'+(it.big ? ' data-full="'+it.big+'" srcset="'+it.img+' 252w, '+it.big+' 800w" sizes="(min-width:900px) 420px, 84px"' : '')+' width="84" height="64" alt="'+name+'" loading="lazy"></div>' : '')+
+          (it.noph ? '<div class="pic nophoto" role="img" aria-label="'+T.nophoto+'">'+NOPHOTO_SVG+'<span>'+T.nophoto+'</span></div>' : '')+
           '<div class="info">'+
             '<div class="name">'+name+(it.w || it.v ? ' <span class="wt">'+(it.w ? weight(it.w) : volume(it.v))+'</span>' : '')+'</div>'+
             (it.d ? '<div class="desc">'+tr(it.d)+'</div>' : '')+
-            (it.img ? priceHtml : '')+
+            (it.img || it.noph ? priceHtml : '')+
           '</div>'+
-          (it.img ? '' : priceHtml)+
+          (it.img || it.noph ? '' : priceHtml)+
           '<div class="ctrl">'+
             '<button class="add" data-add="'+key+'" aria-label="'+T.add+'">+</button>'+
             '<div class="stepper hidden" id="st-'+key+'">'+

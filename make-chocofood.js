@@ -98,7 +98,6 @@ const YA = [
     ["Fusetea Лимон", 1340, "Холодный чай, вкус лимон"],
     ["Fusetea Манго и ромашка", 1340, "Холодный чай, вкус манго и ромашка"],
     ["Fusetea Манго и ананас", 1340, "Холодный чай, вкус манго и ананас"],
-    ["Fusetea Арбуз", 1340, "Холодный чай, вкус арбуз"],
     ["Maxi Чай Зелёный с лимоном", 1340, "Холодный чай Maxi Чай, вкус зелёный с лимоном"],
     ["Maxi Чай Чёрный с персиком", 1340, "Холодный чай, вкус чёрный с персиком"],
     ["Maxi Чай Чёрный с клубникой", 1340, "Maxi Чай Чёрный с клубникой"],
@@ -162,13 +161,14 @@ const MENU = YA.map(c => ({
     const s = byName[n];
     if (!s) throw new Error("нет на сайте: " + n);
     const it = { n, p, yd };
-    ["d", "w", "v", "ph", "img", "parts"].forEach(k => { if (s[k] != null) it[k] = s[k]; });
+    ["d", "w", "v", "ph", "img", "noph", "parts"].forEach(k => { if (s[k] != null) it[k] = s[k]; });
     Object.assign(it, x || {});
     return it;
   })
 }));
 const count = MENU.reduce((a, c) => a + c.items.length, 0);
-if (count !== 90) throw new Error("в Яндексе 90 позиций, а здесь " + count);
+// 19.12.2026 убран Fusetea Арбуз (в кабинете Яндекса его тоже нужно снять)
+if (count !== 89) throw new Error("в Яндексе 89 позиций, а здесь " + count);
 
 /* 1) меню */
 html = html.slice(0, ma) +

@@ -388,11 +388,61 @@
     /* цветная полоса сета — только вдоль текста, фото её перекрывает */
     .item.hasimg .pic{position:relative;z-index:2}
   }
+  /* ---------- Кнопка «Меню для печати» ----------
+     десктоп — тихая надпись в углу шапки, телефон — в самом низу подвала */
+  header{position:relative}
+  .printbtn{
+    background:none;border:none;cursor:pointer;font-family:inherit;
+    color:var(--muted);opacity:.55;font-size:12px;letter-spacing:.3px;
+    text-decoration:underline;text-decoration-color:rgba(162,148,124,.35);text-underline-offset:3px;
+    padding:6px 8px;
+  }
+  .printbtn:hover{opacity:1;color:var(--gold2)}
+  .printtop{display:none;position:absolute;top:10px;right:18px}
+  .printbottom{display:block;margin:18px auto 0;font-size:11.5px}
+  @media (min-width:900px){
+    .printtop{display:block}
+    .printbottom{display:none}
+  }
+
+  /* ---------- Текстовое меню для печати (A4, две страницы) ---------- */
+  #printmenu{display:none}
+  @media print{
+    @page{size:A4;margin:10mm}
+    html,body{background:#fff !important;color:#000;padding:0 !important;margin:0}
+    body > *{display:none !important}
+    body > #printmenu{display:block !important}
+  }
+  #printmenu{
+    font-family:"Helvetica Neue",Arial,sans-serif;color:#000;background:#fff;
+    font-size:var(--pfs,10pt);line-height:1.22;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  #printmenu .ph{text-align:center;margin-bottom:.9em;padding-bottom:.5em;border-bottom:1.5pt solid #000}
+  #printmenu .ph b{display:block;font-size:1.9em;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+  #printmenu .ph span{font-size:.95em}
+  #printmenu .pcols{column-count:2;column-gap:9mm;column-rule:.5pt solid #bbb}
+  #printmenu .pcat{break-inside:avoid-column;margin:0 0 .75em}
+  #printmenu .pcat.long{break-inside:auto}
+  #printmenu h3{
+    margin:0 0 .3em;padding-bottom:.12em;border-bottom:.8pt solid #000;
+    font-size:1.12em;letter-spacing:.08em;text-transform:uppercase;break-after:avoid;
+  }
+  #printmenu .pnote{font-size:.88em;font-style:italic;margin:0 0 .25em}
+  #printmenu .pit{break-inside:avoid;margin:.12em 0}
+  #printmenu .prow{display:flex;align-items:baseline;gap:.35em}
+  #printmenu .pn{flex:0 1 auto}
+  #printmenu .pw{color:#555;font-size:.85em;white-space:nowrap}
+  #printmenu .pdots{flex:1 1 1em;border-bottom:.8pt dotted #888;min-width:1em;transform:translateY(-.25em)}
+  #printmenu .pp{font-weight:700;white-space:nowrap}
+  #printmenu .pd{color:#444;font-size:.84em;line-height:1.18;margin-top:.03em}
+  #printmenu .pf{margin-top:.8em;padding-top:.4em;border-top:.8pt solid #000;text-align:center;font-size:.95em}
 </style>
 </head>
 <body>
 
 <header>
+  <button type="button" class="printbtn printtop" data-print><span class="printtxt">Меню для печати</span></button>
   <div class="flame">🔥</div>
   <h1>Шашлык<br>Рыба Пивко</h1>
   <div class="sub" id="subTitle">Меню</div>
@@ -415,7 +465,10 @@
 <footer>
   <span id="footText">Заказ / Тапсырыс — доставка и самовывоз</span><br>
   <a href="tel:+77712355592">8 771 235 55 92</a>
+  <button type="button" class="printbtn printbottom" data-print><span class="printtxt">Меню для печати</span></button>
 </footer>
+<!-- текстовое меню для печати / PDF: заполняется по кнопке «Меню для печати» -->
+<div id="printmenu" aria-hidden="true"></div>
 
 <!-- Нижняя панель -->
 <div class="bar" id="bar">
@@ -886,7 +939,8 @@ var UI = {
     service:"Обслуживание 10%", serviceShort:"Обслуживание", noService:"не начисляется",
     awayOrder:"Заказ с собой", noTable:"Номер столика не указан",
     foot:"Заказ / Тапсырыс — доставка и самовывоз",
-    g:"г", kg:"кг", ml:"мл", l:"л", add:"Добавить", nophoto:"Изображения пока нет", less:"Меньше", more:"Больше",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Добавить", nophoto:"Изображения пока нет",
+    print:"Меню для печати", printPrices:"Цены на ", less:"Меньше", more:"Больше",
     delivery:"Доставка", deliveryOrder:"Заказ на доставку",
     skewers:"На шампурах", skRow:"Шампуры",
     skWarn:"⚠️ Не разогревайте шашлык в микроволновке вместе с шампуром — металл в микроволновке искрит. Сначала снимите мясо с шампура.",
@@ -903,7 +957,8 @@ var UI = {
     service:"Қызмет көрсету 10%", serviceShort:"Қызмет көрсету", noService:"есептелмейді",
     awayOrder:"Алып кетуге тапсырыс", noTable:"Үстел нөмірі көрсетілмеген",
     foot:"Тапсырыс — жеткізу және өзіңіз алып кету",
-    g:"г", kg:"кг", ml:"мл", l:"л", add:"Қосу", nophoto:"Суреті әзірге жоқ", less:"Азайту", more:"Көбейту",
+    g:"г", kg:"кг", ml:"мл", l:"л", add:"Қосу", nophoto:"Суреті әзірге жоқ",
+    print:"Басып шығаруға арналған мәзір", printPrices:"Бағалар: ", less:"Азайту", more:"Көбейту",
     delivery:"Жеткізу", deliveryOrder:"Жеткізуге тапсырыс",
     skewers:"Істікпен (на шампурах)", skRow:"Істіктер",
     skWarn:"⚠️ Шашлықты істігімен бірге микротолқынды пеште қыздырмаңыз — металл ұшқын шығарады. Алдымен етті істіктен шешіп алыңыз.",
@@ -920,7 +975,8 @@ var UI = {
     service:"Service 10%", serviceShort:"Service", noService:"not charged",
     awayOrder:"Takeaway order", noTable:"Table number not set",
     foot:"Orders — delivery and takeaway",
-    g:"g", kg:"kg", ml:"ml", l:"l", add:"Add", nophoto:"No image yet", less:"Less", more:"More",
+    g:"g", kg:"kg", ml:"ml", l:"l", add:"Add", nophoto:"No image yet",
+    print:"Printable menu", printPrices:"Prices as of ", less:"Less", more:"More",
     delivery:"Delivery", deliveryOrder:"Delivery order",
     skewers:"On skewers", skRow:"Skewers",
     skWarn:"⚠️ Do not reheat shashlyk in a microwave with the skewer in — metal sparks in a microwave. Take the meat off the skewer first.",
@@ -1274,6 +1330,54 @@ document.getElementById("orderBtn").onclick  = order;
 document.getElementById("orderBtn2").onclick = order;
 
 /* ---------- Переключение языка ---------- */
+/* ---------- Меню для печати ----------
+   Текстом, без картинок: разделы, позиции, вес/объём, состав, цены (с учётом админки).
+   Размер шрифта подбирается так, чтобы на A4 в две колонки вышло не больше двух страниц.
+   Печать — окно браузера: можно распечатать или «Сохранить как PDF». */
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function plainText(html){ var d = document.createElement("div"); d.innerHTML = html; return d.textContent; }
+function buildPrintMenu(){
+  var el = document.getElementById("printmenu");
+  var today = new Date().toLocaleDateString(LANG === "en" ? "en-GB" : "ru-RU");
+  var h = '<div class="ph"><b>Шашлык Рыба Пивко</b><span>' +
+          esc(T.sub) + ' · 8 771 235 55 92 · ' + esc(T.printPrices + today) + '</span></div><div class="pcols">';
+  MENU.forEach(function(cat){
+    h += '<div class="pcat' + (cat.items.length > 12 ? ' long' : '') + '"><h3>' + esc(tr(cat.title)) + '</h3>';
+    if (cat.note) h += '<div class="pnote">' + esc(plainText(tr(cat.note))) + '</div>';
+    cat.items.forEach(function(it){
+      var wv = it.w ? weight(it.w) : (it.v ? volume(it.v) : "");
+      h += '<div class="pit"><div class="prow"><span class="pn">' + esc(plainText(tr(it.n))) + '</span>' +
+           (wv ? '<span class="pw">' + esc(wv) + '</span>' : '') +
+           '<span class="pdots"></span><span class="pp">' + esc(money(it.p)) + '</span></div>' +
+           (it.d ? '<div class="pd">' + esc(plainText(tr(it.d))) + '</div>' : '') + '</div>';
+    });
+    h += '</div>';
+  });
+  h += '</div><div class="pf">' + esc(T.foot) + ' · 8 771 235 55 92</div>';
+  el.innerHTML = h;
+
+  /* подбор шрифта: меряем вне экрана одной колонкой шириной в колонку листа A4
+     (190 мм без полей, две колонки по 90,5 мм). Две страницы = четыре колонки по 277 мм;
+     шапку и подвал считаем отдельно, плюс запас на разрывы колонок */
+  var mm = 96 / 25.4, col = 277 * mm, fs = 12;
+  var cols = el.querySelector(".pcols"), ph = el.querySelector(".ph"), pf = el.querySelector(".pf");
+  el.style.cssText = "display:block;position:absolute;left:-10000px;top:0;width:" + (90.5 * mm) + "px";
+  cols.style.columnCount = "1";
+  for (; fs > 6; fs -= 0.25){
+    el.style.setProperty("--pfs", fs + "pt");
+    var used = cols.offsetHeight + ph.offsetHeight * 2 + pf.offsetHeight * 2;   // шапка — на всю ширину
+    if (used <= col * 4 * 0.9) break;
+  }
+  cols.style.columnCount = "";
+  el.style.cssText = "";
+  el.style.setProperty("--pfs", fs + "pt");
+}
+document.addEventListener("click", function(e){
+  if (!e.target.closest("[data-print]")) return;
+  buildPrintMenu();
+  window.print();
+});
+
 function applyLang(l){
   LANG = normLang(l);
   T = UI[LANG];
@@ -1284,6 +1388,7 @@ function applyLang(l){
   document.getElementById("tableWord").textContent    =
     DELIVERY ? ("🛵 " + T.delivery) : (T.table + " " + T.numSign);
   document.getElementById("footText").textContent     = T.foot;
+  Array.prototype.forEach.call(document.querySelectorAll(".printtxt"), function(el){ el.textContent = T.print; });
   document.getElementById("barOrderText").textContent = T.order;
   document.getElementById("sheetTitle").textContent   = T.yourOrder;
   document.getElementById("sendText").textContent     = T.send;
